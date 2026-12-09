@@ -1,5 +1,5 @@
 import "server-only";
-import type { MovieDetails, MovieSummary, Paged, SearchResult, SeasonProviders, TvDetails, TvSummary, Video, WatchProvider } from "./types";
+import type { MovieDetails, MovieOtt, MovieSummary, Paged, SearchResult, SeasonProviders, TvDetails, TvNext, TvSummary, Video, WatchProvider } from "./types";
 
 /**
  * The single place the app talks to TMDB.
@@ -119,7 +119,12 @@ export type Kind = "movie" | "tv";
 type ListOf<K extends Kind> = Paged<K extends "movie" ? MovieSummary : TvSummary>;
 
 function today() {
-  return new Date().toISOString().slice(0, 10);
+  return daysFromNow(0);
+}
+
+/** YYYY-MM-DD, n days from today (negative = in the past). */
+function daysFromNow(n: number) {
+  return new Date(Date.now() + n * 86_400_000).toISOString().slice(0, 10);
 }
 
 /**
@@ -161,6 +166,81 @@ export function getPopularInIndia<K extends Kind>(kind: K, page = 1, revalidate:
     },
     revalidate,
   );
+}
+
+// ---- coming to OTT --------------------------------------------------------
+
+/** Movies with an India digital (OTT) release date in the next 90 days. */
+export function getUpcomingOttMovies(page = 1) {
+  return tmdb<Paged<MovieSummary>>(
+    `/discover/movie`,
+    {
+      region: REGION,
+      with_release_type: 4, // 4 = digital
+      "release_date.gte": today(),
+      "release_date.lte": daysFromNow(90),
+      sort_by: "popularity.desc",
+      page,
+    },
+    CACHE.lists,
+  );
+}
+
+/** Indian films that reached theatres 3–10 weeks ago: the usual wait before OTT. */
+export function getRecentIndianTheatrical() {
+  return tmdb<Paged<MovieSummary>>(
+    `/discover/movie`,
+    {
+      region: REGION,
+      with_origin_country: REGION,
+      with_release_type: "2|3", // theatrical (limited or wide)
+      "release_date.gte": daysFromNow(-70),
+      "release_date.lte": daysFromNow(-21),
+      sort_by: "popularity.desc",
+      "vote_count.gte": 1,
+    },
+    CACHE.lists,
+  );
+}
+
+/** Shows on these platforms in India with an episode airing in the next 60 days. */
+export function getShowsAiringSoon(providerIds: number[], page = 1) {
+  return tmdb<Paged<TvSummary>>(
+    `/discover/tv`,
+    {
+      watch_region: REGION,
+      with_watch_providers: providerIds.join("|"),
+      "air_date.gte": today(),
+      "air_date.lte": daysFromNow(60),
+      sort_by: "popularity.desc",
+      page,
+    },
+    CACHE.lists,
+  );
+}
+
+/** New Indian series premiering in the next 90 days. */
+export function getUpcomingIndianSeries() {
+  return tmdb<Paged<TvSummary>>(
+    `/discover/tv`,
+    {
+      with_origin_country: REGION,
+      "first_air_date.gte": daysFromNow(1),
+      "first_air_date.lte": daysFromNow(90),
+      sort_by: "popularity.desc",
+    },
+    CACHE.lists,
+  );
+}
+
+/** Light movie lookup: release dates (incl. the OTT date and platform note) and availability. */
+export function getMovieOtt(id: number) {
+  return tmdb<MovieOtt>(`/movie/${id}`, { append_to_response: "release_dates,watch/providers" }, CACHE.details);
+}
+
+/** Light show lookup: next episode and availability. */
+export function getTvNext(id: number) {
+  return tmdb<TvNext>(`/tv/${id}`, { append_to_response: "watch/providers" }, CACHE.details);
 }
 
 export function searchMulti(query: string, page = 1) {

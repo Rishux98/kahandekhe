@@ -34,6 +34,7 @@ Built with Next.js (App Router) + TypeScript. Data from the TMDB API, streaming 
 | `/platforms` | Every OTT platform in India (from TMDB's list), with add-on channels listed separately |
 | `/platform/[slug]` | New and popular movies and series on one platform, e.g. `/platform/netflix` |
 | `/new-on-ott` | Latest releases now streaming, grouped by platform |
+| `/coming-to-ott` | Upcoming: movies with a confirmed India OTT date (platform when TMDB names it), new seasons of shows on Indian platforms (next 60 days), new Indian series, and recent Indian theatrical films not streaming yet |
 | `/search?q=` | Movies, TV shows and people results (not indexed by Google) |
 | `robots.txt` | Allows crawling, blocks `/search` |
 | `sitemap.xml` | Home, browse pages, every main platform page, and popular-in-India + trending movie and TV pages (~350 URLs). Rebuilt daily |
@@ -52,11 +53,13 @@ app/
   search/page.tsx       search
   movies/, tv/          popular in India
   platforms/, platform/[slug]/, new-on-ott/   browse by platform
+  coming-to-ott/        upcoming releases
 components/             Header, Footer, BottomNav, TitleCard, WhereToWatch, Trailer, AdSlot …
 lib/
   tmdb.ts               ← the ONLY place that calls TMDB; all caching rules live here
   providers.ts          platform colours, names, watch links, grouping into stream/rent/buy
   platforms.ts          India's platform list from TMDB, matched by name (no hardcoded ids)
+  upcoming.ts           builds /coming-to-ott from four TMDB sources
   format.ts             slugs, dates, runtime, India release info
   types.ts              TMDB response types
 ```
@@ -78,6 +81,6 @@ lib/
 
 - "Watch on …" buttons open a search for the title on Netflix, Prime Video, YouTube and Apple TV. For other platforms they open TMDB's watch page for the title. Proper deep links (and affiliate links) come later in `lib/providers.ts`.
 - TMDB doesn't give rental/purchase prices, so rows show "Rent" / "Buy" instead of ₹ amounts.
-- Header and footer link to pages not built yet (languages, genres, coming to OTT, person, watchlist, login). They show the 404 page for now.
+- Header and footer link to pages not built yet (languages, genres, person, watchlist, login). They show the 404 page for now.
 - Discover can't sort by the date a title *arrived* on a platform, so "new on" lists sort by release date (only titles already released, with a few votes).
 - Watchlist, login and "Notify me" alerts are placeholders (Phase 5).

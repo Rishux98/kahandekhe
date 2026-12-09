@@ -15,6 +15,7 @@ const TRENDING_PAGES = 3; // up to 60 trending movies and 60 shows
 const STATIC_PAGES: { path: string; changeFrequency: "daily" | "weekly"; priority: number }[] = [
   { path: "/", changeFrequency: "daily", priority: 1 },
   { path: "/new-on-ott", changeFrequency: "daily", priority: 0.9 },
+  { path: "/coming-to-ott", changeFrequency: "daily", priority: 0.9 },
   { path: "/movies", changeFrequency: "daily", priority: 0.8 },
   { path: "/tv", changeFrequency: "daily", priority: 0.8 },
   { path: "/platforms", changeFrequency: "weekly", priority: 0.7 },

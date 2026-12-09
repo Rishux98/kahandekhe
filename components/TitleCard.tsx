@@ -13,8 +13,11 @@ export function TitleCard({
   providers = [],
   priority,
   fluid,
+  caption,
 }: {
   item: TitleSummary;
+  /** Extra highlighted line under the title, e.g. "On OTT from 23 Dec". */
+  caption?: string;
   width?: number;
   /** Fill the grid cell instead of a fixed width. */
   fluid?: boolean;
@@ -44,6 +47,7 @@ export function TitleCard({
       <span className="cm">
         {[year(titleDate(item)), isTv(item) ? "TV" : "Movie", languageName(item.original_language)].filter(Boolean).join(" · ")}
       </span>
+      {caption && <span className="cc">{caption}</span>}
       {providers.length > 0 && (
         <span className="cp">
           {providers.slice(0, 2).map((p) => (

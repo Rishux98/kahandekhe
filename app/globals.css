@@ -169,6 +169,7 @@ html.light .logo { --logo-ink: #15120f; }
 .card:hover .poster { transform: translateY(-4px); box-shadow: 0 12px 30px -10px color-mix(in srgb, var(--ac) 55%, transparent); }
 .card .ct { font-weight: 600; font-size: 15px; margin-top: 6px; }
 .card .cm { color: var(--mu); font-size: 13px; }
+.card .cc { color: var(--ac-ink); font-size: 13px; font-weight: 600; }
 .card .cp { display: flex; gap: 4px; flex-wrap: wrap; margin-top: 4px; }
 
 .rail { display: flex; gap: 16px; overflow-x: auto; padding-bottom: 8px; scroll-snap-type: x proximity; scrollbar-width: thin; }

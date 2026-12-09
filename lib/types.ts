@@ -57,6 +57,8 @@ export type ReleaseDate = {
   release_date: string;
   // 1 Premiere, 2 Theatrical (limited), 3 Theatrical, 4 Digital, 5 Physical, 6 TV
   type: number;
+  /** Free text; for digital releases it is often the platform, e.g. "Netflix". */
+  note?: string;
 };
 
 export type MovieSummary = {
@@ -171,7 +173,19 @@ export type TvDetails = TvSummary & {
 /** /tv/{id}/season/{n}/watch/providers */
 export type SeasonProviders = { id: number; results: Record<string, RegionProviders | undefined> };
 
-export type Paged<T> ={ page: number; results: T[]; total_pages: number; total_results: number };
+/** A movie with just its release dates and India availability (for "coming to OTT"). */
+export type MovieOtt = MovieSummary & {
+  release_dates: MovieDetails["release_dates"];
+  "watch/providers": { results: Record<string, RegionProviders | undefined> };
+};
+
+/** A show with just its next episode and availability (for "coming to OTT"). */
+export type TvNext = TvSummary & {
+  next_episode_to_air: EpisodeSummary | null;
+  "watch/providers": { results: Record<string, RegionProviders | undefined> };
+};
+
+export type Paged<T> = { page: number; results: T[]; total_pages: number; total_results: number };
 
 export type SearchResult = (MovieSummary & { media_type: "movie" }) |
   (TvSummary & { media_type: "tv" }) |

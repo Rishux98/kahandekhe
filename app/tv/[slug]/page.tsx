@@ -4,10 +4,11 @@ import Link from "next/link";
 import { notFound, permanentRedirect } from "next/navigation";
 import { cache } from "react";
 import { AdSlot } from "@/components/AdSlot";
-import { BellIcon, BookmarkIcon, PlayIcon, StarIcon } from "@/components/icons";
+import { BellIcon, PlayIcon, StarIcon } from "@/components/icons";
 import { JsonLd } from "@/components/JsonLd";
 import { SeasonProvider, SeasonTrailer, SeasonWhereToWatch, type SeasonOffer } from "@/components/SeasonPicker";
 import { TitleCard } from "@/components/TitleCard";
+import { WatchlistButton } from "@/components/WatchlistButton";
 import {
   formatDate,
   indiaTvRating,
@@ -27,6 +28,7 @@ import {
 import { genreHref } from "@/lib/genres";
 import { groupOffers, providerLabel, streamingNames, watchUrl } from "@/lib/providers";
 import { getTv, getTvSeasonProviders, getTvSeasonVideos, img, REGION, TmdbError } from "@/lib/tmdb";
+import { toWatchItem } from "@/lib/watch-item";
 import type { EpisodeSummary, TvDetails } from "@/lib/types";
 
 // Rebuild each show page in the background at most every 12 hours.
@@ -226,18 +228,12 @@ export default async function TvPage({ params }: Props) {
                     Watch on {providerLabel(best.provider_name)}
                   </a>
                 )}
-                <Link className="btn btn-sec btn-lg on-dark" href="/login">
-                  <BookmarkIcon size={18} />
-                  Add to watchlist
-                </Link>
+                <WatchlistButton item={toWatchItem(t)} className="btn btn-sec btn-lg on-dark" />
               </div>
             </div>
           </div>
           <div className="mv-actions-m">
-            <Link className="btn btn-sec" href="/login">
-              <BookmarkIcon size={18} />
-              Watchlist
-            </Link>
+            <WatchlistButton item={toWatchItem(t)} short />
             {hasTrailer && (
               <a className="btn btn-sec" href="#trailer">
                 <PlayIcon size={16} />

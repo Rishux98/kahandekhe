@@ -359,3 +359,7 @@ html.light .auth-msg.err { color: #b4232a; }
 .linkish:hover { text-decoration: underline; }
 .acct { background: var(--ac); color: #1a0f05; font: 700 15px/1 var(--font-body); border-radius: 50%; }
 .acct:hover { color: #1a0f05; background: var(--ac-hi); }
+
+/* ---- watchlist ---- */
+.btn.saved { border-color: color-mix(in srgb, var(--ac) 60%, transparent); color: var(--ac-ink); }
+.btn.on-dark.saved { color: var(--ac-hi); }

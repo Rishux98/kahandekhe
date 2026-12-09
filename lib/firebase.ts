@@ -11,13 +11,14 @@ import { firebaseConfig as config, firebaseConfigured } from "./firebase-config"
  */
 export { firebaseConfigured };
 
-function app(): FirebaseApp {
+export function firebaseApp(): FirebaseApp {
   if (!firebaseConfigured) throw new Error("Firebase is not configured. Add the NEXT_PUBLIC_FIREBASE_* values to .env.local.");
   return getApps().length ? getApp() : initializeApp(config);
 }
 
 let auth: Auth | null = null;
 export function firebaseAuth(): Auth {
-  auth ??= getAuth(app());
+  auth ??= getAuth(firebaseApp());
   return auth;
 }
+

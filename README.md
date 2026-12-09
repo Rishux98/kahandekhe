@@ -28,6 +28,13 @@ Sign-in runs in the browser with Firebase Auth (Google, and email + password).
 
 Without these values the site still works; `/login` just says sign-in isn't set up.
 
+### Watchlist (Firestore)
+
+6. **Build → Firestore Database → Create database**: pick a location near your users (e.g. `asia-south1` Mumbai) and start in **production mode**.
+7. **Firestore → Rules**: replace everything with the contents of [`firestore.rules`](firestore.rules) and click **Publish**. These rules let each signed-in user read and change only their own watchlist. Re-publish whenever `firestore.rules` changes.
+
+Watchlists live at `users/{uid}/watchlist/{movie-123 | tv-456}` and store what a poster card needs (title, poster, date, language, rating), so `/watchlist` needs no TMDB call.
+
 ## Deploy to Vercel (free)
 
 1. Push this folder to a new GitHub repo.
@@ -50,6 +57,7 @@ Without these values the site still works; `/login` just says sign-in isn't set 
 | `/language/[slug]` | New on OTT, popular movies, popular web series and best-rated movies in one language, e.g. `/language/hindi`. Other spellings (`bangla`, `oriya`) redirect; a language with nothing to watch is noindex |
 | `/genre/[slug]` | New on OTT, popular movies, popular web series, popular Indian movies and best-rated movies in one genre, e.g. `/genre/comedy`. Movie and TV genres are merged by name (Action also includes TV's "Action & Adventure"); old `/genre/28-action` links redirect; an empty genre is noindex |
 | `/person/[id]-[slug]` | Actor / director page: photo, role, age, birthplace, known for, biography, full movie and TV filmography (roles merged per title; talk-show, news and "Self" appearances left out), `Person` data. Old `/person/123` links redirect |
+| `/watchlist` | The signed-in user's saved movies and shows (filter all / movies / TV, remove). Not indexed |
 | `/login`, `/profile` | Log in with Google or email + password (sign up, password reset); profile with sign-out. Not indexed |
 | `/search?q=` | Movies, TV shows and people results (not indexed by Google) |
 | `robots.txt` | Allows crawling, blocks `/search` |
@@ -73,7 +81,7 @@ app/
   language/[slug]/      by language
   genre/[slug]/         by genre
   person/[slug]/        person detail
-  login/, profile/      account (client-side, Firebase)
+  login/, profile/, watchlist/   account pages (client-side, Firebase)
 components/             Header, Footer, BottomNav, TitleCard, WhereToWatch, Trailer, AdSlot …
 lib/
   tmdb.ts               ← the ONLY place that calls TMDB; all caching rules live here
@@ -84,6 +92,10 @@ lib/
   genres.ts             TMDB movie + TV genres merged by name
   people.ts             cleans and merges a person's credits
   firebase.ts           Firebase app + auth (browser only, lazy-loaded)
+  firebase-db.ts        Firestore (loaded only for signed-in visitors)
+  watch-item.ts         watchlist item shape + converters (safe on the server)
+  watchlist.ts          watchlist reads/writes in Firestore (browser only)
+firestore.rules         Firestore security rules (paste into the Firebase console)
   format.ts             slugs, dates, runtime, India release info
   types.ts              TMDB response types
 ```
@@ -105,6 +117,5 @@ lib/
 
 - "Watch on …" buttons open a search for the title on Netflix, Prime Video, YouTube and Apple TV. For other platforms they open TMDB's watch page for the title. Proper deep links (and affiliate links) come later in `lib/providers.ts`.
 - TMDB doesn't give rental/purchase prices, so rows show "Rent" / "Buy" instead of ₹ amounts.
-- Header and footer link to a page not built yet (watchlist). They show the 404 page for now.
 - Discover can't sort by the date a title *arrived* on a platform, so "new on" lists sort by release date (only titles already released, with a few votes).
-- Watchlist and "Notify me" alerts are placeholders. Login works once Firebase is set up.
+- "Notify me" alerts are placeholders. Login and the watchlist work once Firebase is set up.

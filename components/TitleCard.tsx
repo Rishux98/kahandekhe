@@ -1,6 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
-import { img } from "@/lib/tmdb";
+import { img } from "@/lib/images";
 import { isTv, languageName, titleDate, titleHref, titleName, year } from "@/lib/format";
 import type { TitleSummary } from "@/lib/types";
 import { StarIcon } from "./icons";

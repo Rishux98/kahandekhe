@@ -1,0 +1,35 @@
+rules_version = '2';
+
+// KahanDekhe Firestore rules. Paste into Firebase console → Firestore Database → Rules → Publish.
+// Each user can only read and change their own watchlist, and only with well-formed items
+// (the same fields as WatchItem in lib/watchlist.ts — change both together).
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedInAs(uid) {
+      return request.auth != null && request.auth.uid == uid;
+    }
+
+    function validItem(itemId) {
+      let d = request.resource.data;
+      return d.keys().hasOnly(['kind', 'id', 'title', 'poster_path', 'date', 'original_language', 'vote_average', 'addedAt'])
+        && d.keys().hasAll(['kind', 'id', 'title', 'poster_path', 'date', 'original_language', 'vote_average', 'addedAt'])
+        && d.kind in ['movie', 'tv']
+        && d.id is int && d.id > 0
+        && itemId == d.kind + '-' + string(d.id)
+        && d.title is string && d.title.size() > 0 && d.title.size() <= 300
+        && (d.poster_path == null || (d.poster_path is string && d.poster_path.size() <= 100))
+        && d.date is string && d.date.size() <= 10
+        && d.original_language is string && d.original_language.size() <= 10
+        && d.vote_average is number && d.vote_average >= 0 && d.vote_average <= 10
+        && d.addedAt == request.time;
+    }
+
+    match /users/{uid}/watchlist/{itemId} {
+      allow read, delete: if signedInAs(uid);
+      allow create, update: if signedInAs(uid) && validItem(itemId);
+    }
+
+    // Everything else is closed.
+  }
+}

@@ -4,6 +4,7 @@ import { AuthProvider } from "@/components/AuthProvider";
 import { BottomNav } from "@/components/BottomNav";
 import { Footer } from "@/components/Footer";
 import { Header } from "@/components/Header";
+import { WatchlistProvider } from "@/components/WatchlistProvider";
 import { themeScript } from "@/components/ThemeToggle";
 import { siteUrl } from "@/lib/site";
 import "./globals.css";
@@ -35,12 +36,14 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
       </head>
       <body>
-        {/* Sign-in state for the header, login, profile and watchlist (Firebase, in the browser). */}
+        {/* Sign-in and watchlist state (Firebase, in the browser). */}
         <AuthProvider>
-          <Header />
-          {children}
-          <Footer />
-          <BottomNav />
+          <WatchlistProvider>
+            <Header />
+            {children}
+            <Footer />
+            <BottomNav />
+          </WatchlistProvider>
         </AuthProvider>
       </body>
     </html>

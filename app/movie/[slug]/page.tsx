@@ -4,15 +4,17 @@ import Link from "next/link";
 import { notFound, permanentRedirect } from "next/navigation";
 import { cache } from "react";
 import { AdSlot } from "@/components/AdSlot";
-import { BellIcon, BookmarkIcon, PlayIcon, StarIcon } from "@/components/icons";
+import { BellIcon, PlayIcon, StarIcon } from "@/components/icons";
 import { JsonLd } from "@/components/JsonLd";
 import { TitleCard } from "@/components/TitleCard";
+import { WatchlistButton } from "@/components/WatchlistButton";
 import { Trailer } from "@/components/Trailer";
 import { WhereToWatch } from "@/components/WhereToWatch";
 import { formatDate, indiaRelease, initials, languageName, listJoin, movieHref, personHref, parseIdFromSlug, pickTrailer, runtime, slugLang, year } from "@/lib/format";
 import { genreHref } from "@/lib/genres";
 import { groupOffers, providerLabel, streamingNames, watchUrl } from "@/lib/providers";
 import { getMovie, img, REGION, TmdbError } from "@/lib/tmdb";
+import { toWatchItem } from "@/lib/watch-item";
 import type { MovieDetails } from "@/lib/types";
 
 // Rebuild each movie page in the background at most every 12 hours.
@@ -156,18 +158,12 @@ export default async function MoviePage({ params }: Props) {
                     Watch on {providerLabel(best.provider_name)}
                   </a>
                 )}
-                <Link className="btn btn-sec btn-lg on-dark" href="/login">
-                  <BookmarkIcon size={18} />
-                  Add to watchlist
-                </Link>
+                <WatchlistButton item={toWatchItem(m)} className="btn btn-sec btn-lg on-dark" />
               </div>
             </div>
           </div>
           <div className="mv-actions-m">
-            <Link className="btn btn-sec" href="/login">
-              <BookmarkIcon size={18} />
-              Watchlist
-            </Link>
+            <WatchlistButton item={toWatchItem(m)} short />
             {trailer && (
               <a className="btn btn-sec" href="#trailer">
                 <PlayIcon size={16} />

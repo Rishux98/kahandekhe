@@ -31,9 +31,10 @@ export const SearchIcon = (p: P) => (
     <path d="m20 20-3.5-3.5" />
   </Svg>
 );
-export const BookmarkIcon = (p: P) => (
+/** `filled` = saved (e.g. in the watchlist). */
+export const BookmarkIcon = ({ filled, ...p }: P & { filled?: boolean }) => (
   <Svg {...p}>
-    <path d="M6 4h12v16l-6-4-6 4z" />
+    <path d="M6 4h12v16l-6-4-6 4z" fill={filled ? "currentColor" : "none"} />
   </Svg>
 );
 export const UserIcon = (p: P) => (

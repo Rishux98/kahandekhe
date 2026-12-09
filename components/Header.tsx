@@ -3,14 +3,8 @@ import { Logo } from "./Logo";
 import { ThemeToggle } from "./ThemeToggle";
 import { AccountButton } from "./AccountButton";
 import { BookmarkIcon, SearchIcon } from "./icons";
-
-const NAV = [
-  { href: "/movies", label: "Movies" },
-  { href: "/tv", label: "TV Shows" },
-  { href: "/platforms", label: "Platforms" },
-  { href: "/new-on-ott", label: "New on OTT" },
-  { href: "/coming-to-ott", label: "Coming to OTT" },
-];
+import { MenuButton } from "./MenuButton";
+import { NAV } from "@/lib/nav";
 
 export function Header() {
   return (
@@ -40,6 +34,7 @@ export function Header() {
           <BookmarkIcon />
         </Link>
         <AccountButton />
+        <MenuButton />
       </div>
     </header>
   );

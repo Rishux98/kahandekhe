@@ -111,7 +111,14 @@ html.light .logo { --logo-ink: #15120f; }
 .icon-btn.box { border: 1px solid var(--line); background: var(--s1); }
 /* Laptop widths: tighter nav so logo + search + nav + buttons still fit; below 1240px the nav hides. */
 @media (max-width: 1440px) { .hdr { gap: 16px; } .nav { gap: 2px; } .nav a { padding: 10px 8px; font-size: 14px; } }
-@media (max-width: 1240px) { .hdr .nav { display: none; } }
+/* Menu button: only where the nav is hidden (below 1240px). The panel drops down under the header's right edge. */
+.menu { position: relative; display: none; }
+.menu-panel { position: absolute; top: calc(100% + 10px); right: 0; z-index: 50; display: flex; flex-direction: column; min-width: 220px; padding: 8px; background: var(--s1); border: 1px solid var(--line); border-radius: 14px; box-shadow: 0 16px 40px rgb(0 0 0 / .35); }
+.menu-panel[hidden] { display: none; }
+.menu-panel a { color: var(--tx); text-decoration: none; font-weight: 500; font-size: 15px; padding: 12px 14px; border-radius: 10px; }
+.menu-panel a:hover, .menu-panel a.on { background: var(--s2); }
+.menu-panel a.on { color: var(--ac-ink); }
+@media (max-width: 1240px) { .hdr .nav { display: none; } .menu { display: block; } }
 @media (max-width: 900px) {
   .hdr { height: 60px; gap: 8px; }
   .hdr .search, .hdr .hide-sm { display: none; }

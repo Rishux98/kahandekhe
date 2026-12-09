@@ -13,6 +13,7 @@ const deva = Noto_Sans_Devanagari({ subsets: ["devanagari"], weight: ["400", "60
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
+  verification: { google: "ElEaBk_u9rlxpKI1-TVB494yelasWGnXEt6Mi1a5DmY" },
   title: {
     default: "KahanDekhe — Where to watch movies & shows online in India",
     template: "%s | KahanDekhe",

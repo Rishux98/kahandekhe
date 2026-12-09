@@ -28,7 +28,10 @@ export function providerColor(name: string) {
 /** Shorter display names for a few verbose TMDB provider names. */
 export function providerLabel(name: string) {
   return name
+    .trim()
     .replace(/^Amazon Prime Video.*$/i, "Prime Video")
+    .replace(/^Sony ?Liv$/i, "SonyLIV")
+    .replace(/^Sun Nxt$/i, "Sun NXT")
     .replace(/^Amazon Video$/i, "Prime Video Store")
     .replace(/^Netflix.*with Ads$/i, "Netflix")
     .replace(/^Google Play Movies$/i, "Google TV");
@@ -92,10 +95,3 @@ export function streamingNames(region: RegionProviders | undefined) {
     ),
   ];
 }
-
-/** TMDB provider ids for the home-page rails. */
-export const HOME_PLATFORMS = [
-  { id: 8, name: "Netflix" },
-  { id: 119, name: "Prime Video" },
-  { id: 2336, name: "JioHotstar" },
-];

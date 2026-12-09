@@ -1,10 +1,11 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { AdSlot } from "@/components/AdSlot";
 import { SearchIcon } from "@/components/icons";
 import { Rail, TitleCard } from "@/components/TitleCard";
-import { HOME_PLATFORMS } from "@/lib/providers";
-import { getMoviesOnProvider, getPopularIndianMovies, getTrendingMovies, hasTmdbToken } from "@/lib/tmdb";
-import type { MovieSummary } from "@/lib/types";
+import { newestFirst } from "@/lib/format";
+import { getFeaturedPlatforms, type Platform } from "@/lib/platforms";
+import { getPlatformTitles, getPopularIndianMovies, getTrendingMovies, hasTmdbToken, orEmpty } from "@/lib/tmdb";
 
 export const revalidate = 10800; // 3 hours
 
@@ -18,25 +19,33 @@ const LANGS = [
   ["Bengali", "bn"],
 ];
 
-// A failing rail shouldn't take down the whole home page.
-async function safe(p: Promise<{ results: MovieSummary[] }>) {
-  try {
-    return (await p).results;
-  } catch (e) {
-    console.error(e);
-    return [];
-  }
+// Platforms with a "New on …" rail, matched by name against TMDB's India list.
+const HOME_PLATFORMS = ["Netflix", "Prime Video", "JioHotstar"];
+
+export async function generateMetadata(): Promise<Metadata> {
+  return {
+    title: { absolute: "KahanDekhe — Where to watch movies & web series online in India" },
+    description:
+      "Find where to watch any movie or TV show in India — Netflix, Prime Video, JioHotstar, Zee5, SonyLIV, Aha and more. See what's new on OTT, trending and popular, all in one place.",
+    alternates: { canonical: "/" },
+  };
+}
+
+/** Newest movies and series on one platform, mixed. A failing call just empties the rail. */
+async function newOn(p: Platform) {
+  const [movies, tv] = await Promise.all([
+    orEmpty(getPlatformTitles("movie", p.ids, "new")),
+    orEmpty(getPlatformTitles("tv", p.ids, "new")),
+  ]);
+  return { platform: p, items: newestFirst([...movies, ...tv]).slice(0, 16) };
 }
 
 export default async function Home() {
   const ready = hasTmdbToken();
-  const [trending, indian, ...platforms] = ready
-    ? await Promise.all([
-        safe(getTrendingMovies()),
-        safe(getPopularIndianMovies()),
-        ...HOME_PLATFORMS.map((p) => safe(getMoviesOnProvider(p.id))),
-      ])
-    : [[], []];
+  const platforms = ready ? await getFeaturedPlatforms(HOME_PLATFORMS).catch(() => []) : [];
+  const [trending, indian, rails] = ready
+    ? await Promise.all([orEmpty(getTrendingMovies()), orEmpty(getPopularIndianMovies()), Promise.all(platforms.map(newOn))])
+    : [[], [], []];
 
   return (
     <main>
@@ -86,11 +95,11 @@ export default async function Home() {
 
         <AdSlot w={728} h={90} label="728×90 leaderboard" className="desktop-only" />
 
-        {HOME_PLATFORMS.map((p, i) =>
-          platforms[i] && platforms[i]!.length > 0 ? (
-            <Rail key={p.id} title={`New on ${p.name}`} moreHref={`/platform/${p.name.toLowerCase().replace(/\s+/g, "-")}`}>
-              {platforms[i]!.slice(0, 16).map((m) => (
-                <TitleCard key={m.id} item={m} providers={[p.name]} />
+        {rails.map(({ platform: p, items }) =>
+          items.length > 0 ? (
+            <Rail key={p.slug} title={`New on ${p.name}`} moreHref={`/platform/${p.slug}`}>
+              {items.map((t) => (
+                <TitleCard key={`${"title" in t ? "m" : "t"}${t.id}`} item={t} providers={[p.name]} />
               ))}
             </Rail>
           ) : null,

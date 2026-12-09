@@ -113,3 +113,22 @@ export function tvStatus(t: TvDetails): TvStatus {
 export function indiaTvRating(t: TvDetails) {
   return t.content_ratings.results.find((r) => r.iso_3166_1 === "IN")?.rating ?? "";
 }
+
+/** Movies and shows mixed together, latest release first, without duplicates. */
+export function newestFirst(items: TitleSummary[]) {
+  const seen = new Set<string>();
+  return items
+    .filter((t) => {
+      const key = `${isTv(t) ? "tv" : "movie"}${t.id}`;
+      if (seen.has(key)) return false;
+      seen.add(key);
+      return true;
+    })
+    .sort((a, b) => (titleDate(b) ?? "").localeCompare(titleDate(a) ?? ""));
+}
+
+/** Drop repeats (TMDB pages can overlap when popularity shifts between calls). */
+export function uniqueById<T extends { id: number }>(items: T[]) {
+  const seen = new Set<number>();
+  return items.filter((t) => (seen.has(t.id) ? false : (seen.add(t.id), true)));
+}

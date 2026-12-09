@@ -27,9 +27,13 @@ Built with Next.js (App Router) + TypeScript. Data from the TMDB API, streaming 
 
 | Route | What it does |
 |---|---|
-| `/` | Hero search, Trending today, New on Netflix / Prime Video / JioHotstar, popular Indian movies, language & genre links |
+| `/` | Hero search, Trending today, New on Netflix / Prime Video / JioHotstar (movies + series), popular Indian movies, language & genre links |
 | `/movie/[id]-[slug]` | The main page: where to watch in India (stream / free / rent / buy), story, trailer (loads on tap), cast, similar movies, FAQ, quick facts, ad slots. Wrong slugs redirect to the right URL. |
 | `/tv/[id]-[slug]` | TV show page: where to watch in India with a season picker (per-season availability), seasons & episodes, ongoing/ended status, India rating, cast, trailer, similar shows, FAQ, `TVSeries` + `FAQPage` data |
+| `/movies`, `/tv` | Popular movies / TV shows you can watch in India |
+| `/platforms` | Every OTT platform in India (from TMDB's list), with add-on channels listed separately |
+| `/platform/[slug]` | New and popular movies and series on one platform, e.g. `/platform/netflix` |
+| `/new-on-ott` | Latest releases now streaming, grouped by platform |
 | `/search?q=` | Movies, TV shows and people results (not indexed by Google) |
 | `robots.txt` | Allows crawling, blocks `/search` |
 
@@ -45,10 +49,13 @@ app/
   movie/[slug]/page.tsx movie detail
   tv/[slug]/page.tsx    TV show detail
   search/page.tsx       search
+  movies/, tv/          popular in India
+  platforms/, platform/[slug]/, new-on-ott/   browse by platform
 components/             Header, Footer, BottomNav, TitleCard, WhereToWatch, Trailer, AdSlot …
 lib/
   tmdb.ts               ← the ONLY place that calls TMDB; all caching rules live here
   providers.ts          platform colours, names, watch links, grouping into stream/rent/buy
+  platforms.ts          India's platform list from TMDB, matched by name (no hardcoded ids)
   format.ts             slugs, dates, runtime, India release info
   types.ts              TMDB response types
 ```
@@ -56,7 +63,8 @@ lib/
 ## Caching
 
 - Movie and TV pages are built on first visit, then served from cache and refreshed every **12 h** (`revalidate`).
-- Home rails refresh every **3 h**; search results are cached **1 h**.
+- Home rails and browse pages refresh every **3 h**; search results are cached **1 h**.
+- India's platform list is cached **30 days**.
 - All TMDB requests go through `lib/tmdb.ts`, so adding Upstash Redis later (search cache, rate limiting) is a change in one file.
 
 ## Before you earn money from this
@@ -68,5 +76,6 @@ lib/
 
 - "Watch on …" buttons open a search for the title on Netflix, Prime Video, YouTube and Apple TV. For other platforms they open TMDB's watch page for the title. Proper deep links (and affiliate links) come later in `lib/providers.ts`.
 - TMDB doesn't give rental/purchase prices, so rows show "Rent" / "Buy" instead of ₹ amounts.
-- Header and footer link to pages not built yet (TV, platforms, languages, genres, new/coming to OTT, person, watchlist, login). They show the 404 page for now.
+- Header and footer link to pages not built yet (languages, genres, coming to OTT, person, watchlist, login). They show the 404 page for now.
+- Discover can't sort by the date a title *arrived* on a platform, so "new on" lists sort by release date (only titles already released, with a few votes).
 - Watchlist, login and "Notify me" alerts are placeholders (Phase 5).

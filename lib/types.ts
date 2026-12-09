@@ -10,6 +10,15 @@ export type Provider = {
   display_priority: number;
 };
 
+/** One entry of /watch/providers/movie (the list of platforms in a country). */
+export type WatchProvider = {
+  provider_id: number;
+  provider_name: string;
+  logo_path: string | null;
+  display_priority: number;
+  display_priorities?: Record<string, number>;
+};
+
 export type RegionProviders = {
   link: string;
   flatrate?: Provider[];

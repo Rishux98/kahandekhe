@@ -1,5 +1,5 @@
 import "server-only";
-import type { MovieDetails, MovieSummary, Paged, SearchResult, SeasonProviders, TvDetails } from "./types";
+import type { MovieDetails, MovieSummary, Paged, SearchResult, SeasonProviders, TvDetails, TvSummary, WatchProvider } from "./types";
 
 /**
  * The single place the app talks to TMDB.
@@ -16,6 +16,7 @@ export const CACHE = {
   details: 60 * 60 * 12, // includes where-to-watch, which JustWatch updates daily
   lists: 60 * 60 * 3, // trending, popular, new releases
   search: 60 * 60, // search results
+  providers: 60 * 60 * 24 * 30, // India's list of streaming platforms barely changes
 } as const;
 
 export class TmdbError extends Error {
@@ -97,16 +98,49 @@ export function getPopularIndianMovies(language?: string) {
   );
 }
 
-/** Movies currently streaming on one platform in India, newest first. */
-export function getMoviesOnProvider(providerId: number) {
-  return tmdb<Paged<MovieSummary>>(
-    `/discover/movie`,
+/** Every streaming platform TMDB/JustWatch track in India. Cached for 30 days. */
+export function getIndiaProviders() {
+  return tmdb<{ results: WatchProvider[] }>(`/watch/providers/movie`, { watch_region: REGION }, CACHE.providers);
+}
+
+export type Kind = "movie" | "tv";
+type ListOf<K extends Kind> = Paged<K extends "movie" ? MovieSummary : TvSummary>;
+
+function today() {
+  return new Date().toISOString().slice(0, 10);
+}
+
+/**
+ * Titles on one platform in India (a platform can have several TMDB ids, e.g.
+ * Prime Video with and without ads). "new" = latest released first, "popular" = most popular first.
+ */
+export function getPlatformTitles<K extends Kind>(kind: K, providerIds: number[], sort: "new" | "popular", page = 1) {
+  const date = kind === "movie" ? "primary_release_date" : "first_air_date";
+  return tmdb<ListOf<K>>(
+    `/discover/${kind}`,
     {
       watch_region: REGION,
-      with_watch_providers: providerId,
-      with_watch_monetization_types: "flatrate",
-      sort_by: "primary_release_date.desc",
-      "vote_count.gte": 10,
+      with_watch_providers: providerIds.join("|"),
+      sort_by: sort === "new" ? `${date}.desc` : "popularity.desc",
+      // Hide titles dated in the future, and obscure entries with almost no votes.
+      [`${date}.lte`]: today(),
+      "vote_count.gte": sort === "new" ? 5 : 20,
+      page,
+    },
+    CACHE.lists,
+  );
+}
+
+/** Popular titles you can watch in India (on any platform, to stream, rent or buy). */
+export function getPopularInIndia<K extends Kind>(kind: K, page = 1) {
+  return tmdb<ListOf<K>>(
+    `/discover/${kind}`,
+    {
+      watch_region: REGION,
+      with_watch_monetization_types: "flatrate|free|ads|rent|buy",
+      sort_by: "popularity.desc",
+      "vote_count.gte": 20,
+      page,
     },
     CACHE.lists,
   );
@@ -122,10 +156,23 @@ export function searchMulti(query: string, page = 1) {
 
 // ---- images -------------------------------------------------------------
 
+type LogoSize = "w45" | "w92" | "w154";
 type PosterSize = "w92" | "w185" | "w342" | "w500" | "w780";
 type BackdropSize = "w780" | "w1280" | "original";
 type ProfileSize = "w185" | "h632";
 
-export function img(path: string | null | undefined, size: PosterSize | BackdropSize | ProfileSize) {
+export function img(path: string | null | undefined, size: PosterSize | BackdropSize | ProfileSize | LogoSize) {
   return path ? `https://image.tmdb.org/t/p/${size}${path}` : null;
+}
+
+// ---- helpers ------------------------------------------------------------
+
+/** For list sections: a failing TMDB call shows an empty section instead of breaking the page. */
+export async function orEmpty<T>(p: Promise<{ results: T[] }>): Promise<T[]> {
+  try {
+    return (await p).results;
+  } catch (e) {
+    console.error(e);
+    return [];
+  }
 }

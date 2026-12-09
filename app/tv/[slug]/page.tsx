@@ -23,6 +23,7 @@ import {
   year,
   type TvStatus,
 } from "@/lib/format";
+import { genreHref } from "@/lib/genres";
 import { groupOffers, providerLabel, streamingNames, watchUrl } from "@/lib/providers";
 import { getTv, getTvSeasonProviders, getTvSeasonVideos, img, REGION, TmdbError } from "@/lib/tmdb";
 import type { EpisodeSummary, TvDetails } from "@/lib/types";
@@ -264,7 +265,7 @@ export default async function TvPage({ params }: Props) {
                 </p>
                 <div className="row wrap-items" style={{ gap: 8 }}>
                   {t.genres.map((g) => (
-                    <Link key={g.id} className="pill sm" href={`/genre/${g.id}-${g.name.toLowerCase().replace(/\W+/g, "-")}`}>
+                    <Link key={g.id} className="pill sm" href={genreHref(g.name)}>
                       {g.name}
                     </Link>
                   ))}

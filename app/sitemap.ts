@@ -1,5 +1,6 @@
 import type { MetadataRoute } from "next";
 import { titleHref, uniqueById } from "@/lib/format";
+import { sitemapGenres, type GenrePage } from "@/lib/genres";
 import { featuredLanguages } from "@/lib/languages";
 import { getPlatforms, type Platform } from "@/lib/platforms";
 import { siteUrl } from "@/lib/site";
@@ -34,9 +35,13 @@ async function titles(kind: Kind): Promise<TitleSummary[]> {
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const now = new Date();
-  const [platforms, movies, shows] = await Promise.all([
+  const [platforms, genres, movies, shows] = await Promise.all([
     // A TMDB outage still leaves a valid sitemap with the static pages.
     getPlatforms().catch((e): Platform[] => {
+      console.error(e);
+      return [];
+    }),
+    sitemapGenres().catch((e): GenrePage[] => {
       console.error(e);
       return [];
     }),
@@ -62,6 +67,12 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       })),
     ...featuredLanguages().map((l) => ({
       url: `${siteUrl}/language/${l.slug}`,
+      lastModified: now,
+      changeFrequency: "daily" as const,
+      priority: 0.7,
+    })),
+    ...genres.map((g) => ({
+      url: `${siteUrl}/genre/${g.slug}`,
       lastModified: now,
       changeFrequency: "daily" as const,
       priority: 0.7,

@@ -10,6 +10,7 @@ import { TitleCard } from "@/components/TitleCard";
 import { Trailer } from "@/components/Trailer";
 import { WhereToWatch } from "@/components/WhereToWatch";
 import { formatDate, indiaRelease, initials, languageName, listJoin, movieHref, parseIdFromSlug, pickTrailer, runtime, slugLang, year } from "@/lib/format";
+import { genreHref } from "@/lib/genres";
 import { groupOffers, providerLabel, streamingNames, watchUrl } from "@/lib/providers";
 import { getMovie, img, REGION, TmdbError } from "@/lib/tmdb";
 import type { MovieDetails } from "@/lib/types";
@@ -193,7 +194,7 @@ export default async function MoviePage({ params }: Props) {
               </p>
               <div className="row wrap-items" style={{ gap: 8 }}>
                 {m.genres.map((g) => (
-                  <Link key={g.id} className="pill sm" href={`/genre/${g.id}-${g.name.toLowerCase().replace(/\W+/g, "-")}`}>
+                  <Link key={g.id} className="pill sm" href={genreHref(g.name)}>
                     {g.name}
                   </Link>
                 ))}

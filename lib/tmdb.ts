@@ -1,5 +1,5 @@
 import "server-only";
-import type { MovieDetails, MovieOtt, MovieSummary, Paged, SearchResult, SeasonProviders, TvDetails, TvNext, TvSummary, Video, WatchProvider } from "./types";
+import type { Genre, MovieDetails, MovieOtt, MovieSummary, Paged, SearchResult, SeasonProviders, TvDetails, TvNext, TvSummary, Video, WatchProvider } from "./types";
 
 /**
  * The single place the app talks to TMDB.
@@ -191,6 +191,40 @@ export function getLanguageTitles<K extends Kind>(kind: K, language: string, sor
       [`${date}.lte`]: today(),
       "vote_count.gte": sort === "top" ? 100 : sort === "new" ? 3 : 10,
       page,
+    },
+    CACHE.lists,
+  );
+}
+
+// ---- by genre -----------------------------------------------------------
+
+/** TMDB's genre list for movies or for TV (they differ). Cached for 30 days. */
+export function getGenreList(kind: Kind) {
+  return tmdb<{ genres: Genre[] }>(`/genre/${kind}/list`, {}, CACHE.providers);
+}
+
+/**
+ * Titles in any of these genres that you can watch in India.
+ * "new" = latest released first (streaming only), "popular", "top" = best rated with enough votes.
+ * `indian` keeps only titles made in India.
+ */
+export function getGenreTitles<K extends Kind>(
+  kind: K,
+  genreIds: number[],
+  sort: "new" | "popular" | "top",
+  { indian = false }: { indian?: boolean } = {},
+) {
+  const date = kind === "movie" ? "primary_release_date" : "first_air_date";
+  return tmdb<ListOf<K>>(
+    `/discover/${kind}`,
+    {
+      with_genres: genreIds.join("|"), // "|" = any of them
+      with_origin_country: indian ? REGION : undefined,
+      watch_region: REGION,
+      with_watch_monetization_types: sort === "new" ? "flatrate|free|ads" : "flatrate|free|ads|rent|buy",
+      sort_by: sort === "new" ? `${date}.desc` : sort === "top" ? "vote_average.desc" : "popularity.desc",
+      [`${date}.lte`]: today(),
+      "vote_count.gte": sort === "top" ? 300 : sort === "new" ? 5 : 20,
     },
     CACHE.lists,
   );

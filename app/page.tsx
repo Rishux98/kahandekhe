@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { AdSlot } from "@/components/AdSlot";
+import { HeroWall } from "@/components/HeroWall";
 import { SearchIcon } from "@/components/icons";
 import { Rail, TitleCard } from "@/components/TitleCard";
 import { newestFirst } from "@/lib/format";
@@ -40,6 +41,11 @@ async function newOn(p: Platform) {
   return { platform: p, items: newestFirst([...movies, ...tv]).slice(0, 16) };
 }
 
+/** Unique poster paths from everything already loaded for the page (no extra TMDB calls). */
+function wallPosters(...lists: { poster_path: string | null }[][]) {
+  return [...new Set(lists.flat().map((t) => t.poster_path).filter((p): p is string => !!p))];
+}
+
 export default async function Home() {
   const ready = hasTmdbToken();
   const platforms = ready ? await getFeaturedPlatforms(HOME_PLATFORMS).catch(() => []) : [];
@@ -50,6 +56,7 @@ export default async function Home() {
   return (
     <main>
       <section className="hero wrap">
+        <HeroWall posters={wallPosters(trending, indian, ...rails.map((r) => r.items))} />
         <p className="t-cap" style={{ marginBottom: 12 }}>
           Netflix · Prime Video · JioHotstar · Zee5 · SonyLIV · Aha and more
         </p>

@@ -1,0 +1,70 @@
+# KahanDekhe
+
+**Kya dekhna hai? Kahan dekhe — sab ek jagah.**
+Find where to legally watch any movie in India.
+
+Built with Next.js (App Router) + TypeScript. Data from the TMDB API, streaming availability from JustWatch (via TMDB).
+
+## Run it locally
+
+1. Get a TMDB token: make a free account at themoviedb.org → Settings → API → copy the **API Read Access Token** (the long one).
+2. Set it up:
+   ```bash
+   npm install
+   cp .env.example .env.local   # then paste the token into TMDB_READ_TOKEN
+   npm run dev
+   ```
+3. Open http://localhost:3000 and search for a movie.
+
+## Deploy to Vercel (free)
+
+1. Push this folder to a new GitHub repo.
+2. On vercel.com → Add New Project → import the repo.
+3. Add environment variables `TMDB_READ_TOKEN` and `NEXT_PUBLIC_SITE_URL` (e.g. `https://kahandekhe.vercel.app`).
+4. Deploy. Every push to `main` redeploys automatically.
+
+## What's built (Phase 1 start)
+
+| Route | What it does |
+|---|---|
+| `/` | Hero search, Trending today, New on Netflix / Prime Video / JioHotstar, popular Indian movies, language & genre links |
+| `/movie/[id]-[slug]` | The main page: where to watch in India (stream / free / rent / buy), story, trailer (loads on tap), cast, similar movies, FAQ, quick facts, ad slots. Wrong slugs redirect to the right URL. |
+| `/search?q=` | Movies and people results (not indexed by Google) |
+| `robots.txt` | Allows crawling, blocks `/search` |
+
+SEO built in: one H1 per page, breadcrumbs, canonical URLs, page titles like *"Where to watch X (2024) online in India"*, `Movie` + `FAQPage` structured data, server-rendered HTML.
+
+## Project layout
+
+```
+app/
+  layout.tsx            fonts, header, footer, mobile bottom nav
+  globals.css           design tokens + all component styles (from the design file)
+  page.tsx              home
+  movie/[slug]/page.tsx movie detail
+  search/page.tsx       search
+components/             Header, Footer, BottomNav, TitleCard, WhereToWatch, Trailer, AdSlot …
+lib/
+  tmdb.ts               ← the ONLY place that calls TMDB; all caching rules live here
+  providers.ts          platform colours, names, watch links, grouping into stream/rent/buy
+  format.ts             slugs, dates, runtime, India release info
+  types.ts              TMDB response types
+```
+
+## Caching
+
+- Movie pages are built on first visit, then served from cache and refreshed every **12 h** (`revalidate`).
+- Home rails refresh every **3 h**; search results are cached **1 h**.
+- All TMDB requests go through `lib/tmdb.ts`, so adding Upstash Redis later (search cache, rate limiting) is a change in one file.
+
+## Before you earn money from this
+
+- TMDB's free API key is for **non-commercial** use. Before turning on ads or affiliate links, email TMDB for a commercial licence.
+- Keep the TMDB and JustWatch credit in the footer (already there) — it's required.
+
+## Known gaps / next steps
+
+- "Watch on …" buttons open a search for the title on Netflix, Prime Video, YouTube and Apple TV. For other platforms they open TMDB's watch page for the title. Proper deep links (and affiliate links) come later in `lib/providers.ts`.
+- TMDB doesn't give rental/purchase prices, so rows show "Rent" / "Buy" instead of ₹ amounts.
+- Header and footer link to pages not built yet (TV, platforms, languages, genres, new/coming to OTT, person, watchlist, login). They show the 404 page for now.
+- Watchlist, login and "Notify me" alerts are placeholders (Phase 5).

@@ -83,9 +83,14 @@ export function groupOffers(region: RegionProviders | undefined): OfferGroup[] {
 }
 
 export function streamingNames(region: RegionProviders | undefined) {
-  return groupOffers(region)
-    .filter((g) => g.kind === "stream" || g.kind === "free")
-    .flatMap((g) => g.providers.map((p) => providerLabel(p.provider_name)));
+  // A platform can be listed under both subscription and free-with-ads; name it once.
+  return [
+    ...new Set(
+      groupOffers(region)
+        .filter((g) => g.kind === "stream" || g.kind === "free")
+        .flatMap((g) => g.providers.map((p) => providerLabel(p.provider_name))),
+    ),
+  ];
 }
 
 /** TMDB provider ids for the home-page rails. */

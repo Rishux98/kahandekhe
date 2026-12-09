@@ -1,46 +1,48 @@
 import Image from "next/image";
 import Link from "next/link";
 import { img } from "@/lib/tmdb";
-import { languageName, movieHref, year } from "@/lib/format";
-import type { MovieSummary } from "@/lib/types";
+import { isTv, languageName, titleDate, titleHref, titleName, year } from "@/lib/format";
+import type { TitleSummary } from "@/lib/types";
 import { StarIcon } from "./icons";
 import { ProviderChip } from "./ProviderChip";
 
+/** Poster card for a movie or a TV show. */
 export function TitleCard({
-  movie,
+  item,
   width = 180,
   providers = [],
   priority,
   fluid,
 }: {
-  movie: MovieSummary;
+  item: TitleSummary;
   width?: number;
   /** Fill the grid cell instead of a fixed width. */
   fluid?: boolean;
   providers?: string[];
   priority?: boolean;
 }) {
-  const poster = img(movie.poster_path, "w342");
+  const poster = img(item.poster_path, "w342");
+  const name = titleName(item);
   return (
-    <Link className="card" href={movieHref(movie)} style={fluid ? undefined : { width }}>
+    <Link className="card" href={titleHref(item)} style={fluid ? undefined : { width }}>
       <div className="poster">
         {poster ? (
           <Image src={poster} alt="" fill sizes={fluid ? "(max-width: 720px) 45vw, 200px" : `${width}px`} priority={priority} />
         ) : (
           <span className="pt" aria-hidden="true">
-            {movie.title}
+            {name}
           </span>
         )}
-        {movie.vote_average > 0 && (
+        {item.vote_average > 0 && (
           <span className="rate">
             <StarIcon size={11} />
-            {movie.vote_average.toFixed(1)}
+            {item.vote_average.toFixed(1)}
           </span>
         )}
       </div>
-      <span className="ct ell">{movie.title}</span>
+      <span className="ct ell">{name}</span>
       <span className="cm">
-        {[year(movie.release_date), "Movie", languageName(movie.original_language)].filter(Boolean).join(" · ")}
+        {[year(titleDate(item)), isTv(item) ? "TV" : "Movie", languageName(item.original_language)].filter(Boolean).join(" · ")}
       </span>
       {providers.length > 0 && (
         <span className="cp">

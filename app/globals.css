@@ -303,3 +303,12 @@ html.light .backdrop::after { background: linear-gradient(180deg, rgba(10,10,12,
 }
 .mv-actions-m { display: none; }
 @media (max-width: 720px) { .mv-actions-m { display: flex; gap: 8px; padding-top: 12px; } .mv-actions-m .btn { flex: 1; } }
+
+/* ---- TV pages ---- */
+.season-tabs { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px; scrollbar-width: thin; }
+.season-tabs .pill { flex: none; cursor: pointer; font-family: var(--font-body); }
+.pill[aria-pressed="true"] { border-color: var(--ac); background: color-mix(in srgb, var(--ac) 16%, var(--s1)); font-weight: 600; }
+.season-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; }
+.season-row { display: flex; gap: 14px; align-items: center; padding: 10px; background: var(--s1); border: 1px solid var(--line); border-radius: var(--r-card); }
+.season-row .poster { width: 56px; flex: none; border-radius: 8px; }
+.season-row .poster .pt { font-size: 14px; left: 6px; right: 6px; bottom: 6px; }

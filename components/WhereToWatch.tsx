@@ -25,7 +25,18 @@ const EMPTY: Record<OfferKind, string> = {
   buy: "Not available to buy in India.",
 };
 
-export function WhereToWatch({ title, region }: { title: string; region: RegionProviders | undefined }) {
+export function WhereToWatch({
+  title,
+  region,
+  heading,
+  kind = "movie",
+}: {
+  title: string;
+  region: RegionProviders | undefined;
+  /** Replaces the default "Where to watch {title} in India" heading (e.g. for one season). */
+  heading?: string;
+  kind?: "movie" | "tv";
+}) {
   const groups = groupOffers(region);
   const fallback = region?.link ?? "https://www.themoviedb.org";
   const nothing = groups.every((g) => g.providers.length === 0);
@@ -77,7 +88,7 @@ export function WhereToWatch({ title, region }: { title: string; region: RegionP
     <section className="wtw" aria-labelledby="wtw-h" style={{ padding: 22, display: "flex", flexDirection: "column", gap: 18 }}>
       <div className="row" style={{ gap: 10, justifyContent: "space-between" }}>
         <h2 id="wtw-h" className="t-h3">
-          Where to watch {title} in India
+          {heading ?? `Where to watch ${title} in India`}
         </h2>
         <span className="mu" style={{ fontSize: 12, whiteSpace: "nowrap" }}>
           Data: JustWatch
@@ -86,8 +97,9 @@ export function WhereToWatch({ title, region }: { title: string; region: RegionP
 
       {nothing ? (
         <div className="wtw-empty">
-          {title} isn’t streaming, renting or selling on any platform in India yet. If it’s still in theatres, it usually
-          reaches OTT a few weeks after release.
+          {kind === "tv"
+            ? `${heading ? "This season" : title} isn’t streaming, renting or selling on any platform in India yet.`
+            : `${title} isn’t streaming, renting or selling on any platform in India yet. If it’s still in theatres, it usually reaches OTT a few weeks after release.`}
         </div>
       ) : (
         <>

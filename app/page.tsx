@@ -79,7 +79,7 @@ export default async function Home() {
         {trending.length > 0 && (
           <Rail title="Trending today">
             {trending.slice(0, 16).map((m, i) => (
-              <TitleCard key={m.id} movie={m} priority={i < 4} />
+              <TitleCard key={m.id} item={m} priority={i < 4} />
             ))}
           </Rail>
         )}
@@ -90,7 +90,7 @@ export default async function Home() {
           platforms[i] && platforms[i]!.length > 0 ? (
             <Rail key={p.id} title={`New on ${p.name}`} moreHref={`/platform/${p.name.toLowerCase().replace(/\s+/g, "-")}`}>
               {platforms[i]!.slice(0, 16).map((m) => (
-                <TitleCard key={m.id} movie={m} providers={[p.name]} />
+                <TitleCard key={m.id} item={m} providers={[p.name]} />
               ))}
             </Rail>
           ) : null,
@@ -99,7 +99,7 @@ export default async function Home() {
         {indian.length > 0 && (
           <Rail title="Popular Indian movies">
             {indian.slice(0, 16).map((m) => (
-              <TitleCard key={m.id} movie={m} />
+              <TitleCard key={m.id} item={m} />
             ))}
           </Rail>
         )}

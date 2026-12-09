@@ -5,7 +5,7 @@ import { SearchIcon } from "@/components/icons";
 import { TitleCard } from "@/components/TitleCard";
 import { initials } from "@/lib/format";
 import { img, searchMulti } from "@/lib/tmdb";
-import type { MovieSummary, PersonSummary } from "@/lib/types";
+import type { PersonSummary, TitleSummary } from "@/lib/types";
 
 type Props = { searchParams: Promise<{ q?: string }> };
 
@@ -19,13 +19,14 @@ export default async function SearchPage({ searchParams }: Props) {
   const { q = "" } = await searchParams;
   const query = q.trim().slice(0, 100);
 
-  let movies: MovieSummary[] = [];
+  // Movies and shows stay mixed, in TMDB's relevance order.
+  let titles: TitleSummary[] = [];
   let people: PersonSummary[] = [];
   let failed = false;
   if (query) {
     try {
       const res = await searchMulti(query);
-      movies = res.results.filter((r): r is MovieSummary & { media_type: "movie" } => r.media_type === "movie");
+      titles = res.results.filter((r): r is Extract<typeof r, { media_type: "movie" | "tv" }> => r.media_type === "movie" || r.media_type === "tv");
       people = res.results.filter((r): r is PersonSummary & { media_type: "person" } => r.media_type === "person");
     } catch (e) {
       console.error(e);
@@ -54,20 +55,20 @@ export default async function SearchPage({ searchParams }: Props) {
 
       {failed && <div className="notice">Search isn’t working right now. Please try again in a minute.</div>}
 
-      {query && !failed && movies.length === 0 && people.length === 0 && (
+      {query && !failed && titles.length === 0 && people.length === 0 && (
         <div className="wtw-empty">
           Nothing found for “{query}”. Check the spelling, or try the English title (e.g. “Kalki 2898 AD”).
         </div>
       )}
 
-      {movies.length > 0 && (
+      {titles.length > 0 && (
         <section>
           <div className="sec-h">
-            <h2 className="t-h2">Movies</h2>
+            <h2 className="t-h2">Movies &amp; TV shows</h2>
           </div>
           <div className="grid">
-            {movies.map((m) => (
-              <TitleCard key={m.id} movie={m} fluid />
+            {titles.map((t) => (
+              <TitleCard key={`${"title" in t ? "m" : "t"}${t.id}`} item={t} fluid />
             ))}
           </div>
         </section>

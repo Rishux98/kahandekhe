@@ -1,4 +1,4 @@
-import type { MovieDetails } from "./types";
+import type { MovieDetails, TitleSummary, TvDetails, TvSummary } from "./types";
 
 export function slugify(s: string) {
   return s
@@ -62,4 +62,54 @@ export function initials(name: string) {
     .slice(0, 2)
     .map((w) => w[0]!.toUpperCase())
     .join("");
+}
+
+/** /tv/101352-panchayat */
+export function tvHref(t: { id: number; name: string }) {
+  const s = slugify(t.name);
+  return `/tv/${t.id}${s ? `-${s}` : ""}`;
+}
+
+export function isTv(t: TitleSummary): t is TvSummary {
+  return !("title" in t);
+}
+
+/** Link for a movie or a show. */
+export function titleHref(t: TitleSummary) {
+  return isTv(t) ? tvHref(t) : movieHref(t);
+}
+
+export function titleName(t: TitleSummary) {
+  return isTv(t) ? t.name : t.title;
+}
+
+export function titleDate(t: TitleSummary) {
+  return isTv(t) ? t.first_air_date : t.release_date;
+}
+
+/** "A", "A and B", "A, B and C" */
+export function listJoin(items: string[]) {
+  if (items.length <= 1) return items.join("");
+  return `${items.slice(0, -1).join(", ")} and ${items.at(-1)}`;
+}
+
+/** "hi" → "hindi", used in /language/... links. */
+export function slugLang(code: string) {
+  return languageName(code).toLowerCase().replace(/\W+/g, "-");
+}
+
+export type TvStatus = { label: "Ongoing" | "Ended" | "Cancelled" | "Upcoming"; ended: boolean };
+
+/** TMDB's status words, turned into what a viewer cares about. */
+export function tvStatus(t: TvDetails): TvStatus {
+  if (t.status === "Ended") return { label: "Ended", ended: true };
+  if (t.status === "Canceled") return { label: "Cancelled", ended: true };
+  const today = new Date().toISOString().slice(0, 10);
+  if (!t.first_air_date || t.first_air_date > today) return { label: "Upcoming", ended: false };
+  return { label: "Ongoing", ended: false };
+}
+
+/** India's content rating for a show, e.g. "U/A 13+". */
+export function indiaTvRating(t: TvDetails) {
+  return t.content_ratings.results.find((r) => r.iso_3166_1 === "IN")?.rating ?? "";
 }

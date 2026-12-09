@@ -29,7 +29,8 @@ Built with Next.js (App Router) + TypeScript. Data from the TMDB API, streaming 
 |---|---|
 | `/` | Hero search, Trending today, New on Netflix / Prime Video / JioHotstar, popular Indian movies, language & genre links |
 | `/movie/[id]-[slug]` | The main page: where to watch in India (stream / free / rent / buy), story, trailer (loads on tap), cast, similar movies, FAQ, quick facts, ad slots. Wrong slugs redirect to the right URL. |
-| `/search?q=` | Movies and people results (not indexed by Google) |
+| `/tv/[id]-[slug]` | TV show page: where to watch in India with a season picker (per-season availability), seasons & episodes, ongoing/ended status, India rating, cast, trailer, similar shows, FAQ, `TVSeries` + `FAQPage` data |
+| `/search?q=` | Movies, TV shows and people results (not indexed by Google) |
 | `robots.txt` | Allows crawling, blocks `/search` |
 
 SEO built in: one H1 per page, breadcrumbs, canonical URLs, page titles like *"Where to watch X (2024) online in India"*, `Movie` + `FAQPage` structured data, server-rendered HTML.
@@ -42,6 +43,7 @@ app/
   globals.css           design tokens + all component styles (from the design file)
   page.tsx              home
   movie/[slug]/page.tsx movie detail
+  tv/[slug]/page.tsx    TV show detail
   search/page.tsx       search
 components/             Header, Footer, BottomNav, TitleCard, WhereToWatch, Trailer, AdSlot …
 lib/
@@ -53,7 +55,7 @@ lib/
 
 ## Caching
 
-- Movie pages are built on first visit, then served from cache and refreshed every **12 h** (`revalidate`).
+- Movie and TV pages are built on first visit, then served from cache and refreshed every **12 h** (`revalidate`).
 - Home rails refresh every **3 h**; search results are cached **1 h**.
 - All TMDB requests go through `lib/tmdb.ts`, so adding Upstash Redis later (search cache, rate limiting) is a change in one file.
 

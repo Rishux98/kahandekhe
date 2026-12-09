@@ -5,10 +5,11 @@ import { notFound, permanentRedirect } from "next/navigation";
 import { cache } from "react";
 import { AdSlot } from "@/components/AdSlot";
 import { BellIcon, BookmarkIcon, PlayIcon, StarIcon } from "@/components/icons";
+import { JsonLd } from "@/components/JsonLd";
 import { TitleCard } from "@/components/TitleCard";
 import { Trailer } from "@/components/Trailer";
 import { WhereToWatch } from "@/components/WhereToWatch";
-import { formatDate, indiaRelease, initials, languageName, movieHref, parseIdFromSlug, runtime, year } from "@/lib/format";
+import { formatDate, indiaRelease, initials, languageName, listJoin, movieHref, parseIdFromSlug, runtime, slugLang, year } from "@/lib/format";
 import { groupOffers, providerLabel, streamingNames, watchUrl } from "@/lib/providers";
 import { getMovie, img, REGION, TmdbError } from "@/lib/tmdb";
 import type { MovieDetails } from "@/lib/types";
@@ -239,7 +240,7 @@ export default async function MoviePage({ params }: Props) {
               </div>
               <div className="rail">
                 {similar.map((s) => (
-                  <TitleCard key={s.id} movie={s} width={170} />
+                  <TitleCard key={s.id} item={s} width={170} />
                 ))}
               </div>
             </section>
@@ -302,15 +303,6 @@ export default async function MoviePage({ params }: Props) {
 }
 
 // ---- helpers ----------------------------------------------------------------
-
-function listJoin(items: string[]) {
-  if (items.length <= 1) return items.join("");
-  return `${items.slice(0, -1).join(", ")} and ${items.at(-1)}`;
-}
-
-function slugLang(code: string) {
-  return languageName(code).toLowerCase().replace(/\W+/g, "-");
-}
 
 type Faq = { q: string; a: string };
 
@@ -376,8 +368,4 @@ function movieJsonLd(m: MovieDetails, director: string | undefined, faqs: Faq[])
       mainEntity: faqs.map((f) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a } })),
     },
   ];
-}
-
-function JsonLd({ data }: { data: unknown }) {
-  return <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(data).replace(/</g, "\\u003c") }} />;
 }

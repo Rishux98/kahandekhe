@@ -1,5 +1,5 @@
 import "server-only";
-import type { MovieDetails, MovieSummary, Paged, SearchResult } from "./types";
+import type { MovieDetails, MovieSummary, Paged, SearchResult, SeasonProviders, TvDetails } from "./types";
 
 /**
  * The single place the app talks to TMDB.
@@ -60,6 +60,22 @@ export function getMovie(id: number) {
     },
     CACHE.details,
   );
+}
+
+export function getTv(id: number) {
+  return tmdb<TvDetails>(
+    `/tv/${id}`,
+    {
+      append_to_response: "aggregate_credits,videos,content_ratings,watch/providers,recommendations,similar",
+      include_video_language: "hi,en,ta,te,ml,kn,null",
+    },
+    CACHE.details,
+  );
+}
+
+/** Where one season is available (it can differ from the show as a whole). */
+export function getTvSeasonProviders(id: number, season: number) {
+  return tmdb<SeasonProviders>(`/tv/${id}/season/${season}/watch/providers`, {}, CACHE.details);
 }
 
 export function getTrendingMovies() {

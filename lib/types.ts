@@ -67,12 +67,20 @@ export type MovieSummary = {
 export type TvSummary = {
   id: number;
   name: string;
+  original_name?: string;
   poster_path: string | null;
+  backdrop_path?: string | null;
   first_air_date?: string;
   vote_average: number;
+  vote_count?: number;
   original_language: string;
+  overview?: string;
+  origin_country?: string[];
   media_type?: "tv";
 };
+
+/** Anything a TitleCard can show. Movies have `title`, shows have `name`. */
+export type TitleSummary = MovieSummary | TvSummary;
 
 export type PersonSummary = {
   id: number;
@@ -97,7 +105,64 @@ export type MovieDetails = MovieSummary & {
   similar: { results: MovieSummary[] };
 };
 
-export type Paged<T> = { page: number; results: T[]; total_pages: number; total_results: number };
+export type SeasonSummary = {
+  id: number;
+  name: string;
+  season_number: number;
+  episode_count: number;
+  air_date: string | null;
+  poster_path: string | null;
+  overview?: string;
+  vote_average?: number;
+};
+
+export type EpisodeSummary = {
+  id: number;
+  name: string;
+  air_date: string | null;
+  episode_number: number;
+  season_number: number;
+  runtime: number | null;
+  episode_type?: string;
+};
+
+export type AggregateCastMember = {
+  id: number;
+  name: string;
+  profile_path: string | null;
+  roles: { character: string; episode_count: number }[];
+  total_episode_count: number;
+  order: number;
+};
+
+export type TvDetails = TvSummary & {
+  genres: Genre[];
+  tagline: string | null;
+  // "Returning Series" | "Ended" | "Canceled" | "In Production" | "Planned" | "Pilot"
+  status: string;
+  in_production: boolean;
+  number_of_seasons: number;
+  number_of_episodes: number;
+  episode_run_time: number[];
+  last_air_date: string | null;
+  last_episode_to_air: EpisodeSummary | null;
+  next_episode_to_air: EpisodeSummary | null;
+  created_by: { id: number; name: string; profile_path: string | null }[];
+  networks: { id: number; name: string; logo_path: string | null }[];
+  spoken_languages: { iso_639_1: string; english_name: string; name: string }[];
+  seasons: SeasonSummary[];
+  aggregate_credits: { cast: AggregateCastMember[] };
+  videos: { results: Video[] };
+  content_ratings: { results: { iso_3166_1: string; rating: string }[] };
+  "watch/providers": { results: Record<string, RegionProviders | undefined> };
+  recommendations: { results: TvSummary[] };
+  similar: { results: TvSummary[] };
+};
+
+/** /tv/{id}/season/{n}/watch/providers */
+export type SeasonProviders = { id: number; results: Record<string, RegionProviders | undefined> };
+
+export type Paged<T> ={ page: number; results: T[]; total_pages: number; total_results: number };
 
 export type SearchResult = (MovieSummary & { media_type: "movie" }) |
   (TvSummary & { media_type: "tv" }) |

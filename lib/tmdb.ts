@@ -1,5 +1,5 @@
 import "server-only";
-import type { Genre, MovieDetails, MovieOtt, MovieSummary, Paged, SearchResult, SeasonProviders, TvDetails, TvNext, TvSummary, Video, WatchProvider } from "./types";
+import type { Genre, MovieDetails, MovieOtt, MovieSummary, Paged, PersonDetails, SearchResult, SeasonProviders, TvDetails, TvNext, TvSummary, Video, WatchProvider } from "./types";
 
 /**
  * The single place the app talks to TMDB.
@@ -75,6 +75,11 @@ export function getTv(id: number) {
     },
     CACHE.details,
   );
+}
+
+/** A person with every movie and show they acted in or worked on. */
+export function getPerson(id: number) {
+  return tmdb<PersonDetails>(`/person/${id}`, { append_to_response: "combined_credits,external_ids" }, CACHE.details);
 }
 
 /** Where one season is available (it can differ from the show as a whole). */

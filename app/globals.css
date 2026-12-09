@@ -329,3 +329,13 @@ html.light .backdrop::after { background: linear-gradient(180deg, rgba(10,10,12,
 .plat-logo img { width: 100%; height: 100%; object-fit: cover; }
 .plat-logo.lg { width: 72px; height: 72px; border-radius: 16px; font-size: 28px; }
 .page-head { padding-top: 32px; display: flex; flex-direction: column; gap: 10px; }
+
+/* ---- person pages ---- */
+.filmo { display: flex; flex-direction: column; border: 1px solid var(--line); border-radius: var(--r-panel); background: var(--s1); overflow: hidden; }
+.filmo-row { display: grid; grid-template-columns: 52px 1fr; gap: 12px; padding: 10px 16px; border-top: 1px solid var(--line); align-items: baseline; }
+.filmo-row:first-child { border-top: 0; }
+.filmo-row .yr { color: var(--mu); font-size: 14px; font-variant-numeric: tabular-nums; }
+.filmo-row a { font-weight: 600; text-decoration: none; color: var(--tx); }
+.filmo-row a:hover { color: var(--ac-ink); }
+.filmo-row .rl { color: var(--mu); font-size: 14px; }
+.bio p + p { margin-top: 12px; }

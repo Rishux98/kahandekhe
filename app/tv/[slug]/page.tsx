@@ -15,6 +15,7 @@ import {
   languageName,
   listJoin,
   parseIdFromSlug,
+  personHref,
   pickTrailer,
   runtime,
   slugLang,
@@ -322,7 +323,7 @@ export default async function TvPage({ params }: Props) {
                   ].map((p, i) => {
                     const photo = img(p.profile_path, "w185");
                     return (
-                      <Link key={`${p.id}-${i}`} href={`/person/${p.id}`}>
+                      <Link key={`${p.id}-${i}`} href={personHref(p)}>
                         <span className="avatar">{photo ? <Image src={photo} alt="" fill sizes="96px" /> : initials(p.name)}</span>
                         <span className="nm">{p.name}</span>
                         {p.role && <span className="rl">{p.role}</span>}

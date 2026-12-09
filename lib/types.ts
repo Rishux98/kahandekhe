@@ -173,6 +173,32 @@ export type TvDetails = TvSummary & {
 /** /tv/{id}/season/{n}/watch/providers */
 export type SeasonProviders = { id: number; results: Record<string, RegionProviders | undefined> };
 
+/** One entry of a person's combined_credits: a movie or show, plus their part in it. */
+type CreditPart = { genre_ids?: number[]; character?: string; job?: string; department?: string };
+export type PersonCredit =
+  | (MovieSummary & CreditPart & { media_type: "movie" })
+  | (TvSummary & CreditPart & { media_type: "tv"; episode_count?: number });
+
+export type PersonDetails = {
+  id: number;
+  name: string;
+  biography: string;
+  birthday: string | null;
+  deathday: string | null;
+  place_of_birth: string | null;
+  known_for_department: string | null;
+  also_known_as: string[];
+  profile_path: string | null;
+  combined_credits: { cast: PersonCredit[]; crew: PersonCredit[] };
+  external_ids: {
+    imdb_id: string | null;
+    wikidata_id: string | null;
+    instagram_id: string | null;
+    twitter_id: string | null;
+    facebook_id: string | null;
+  };
+};
+
 /** A movie with just its release dates and India availability (for "coming to OTT"). */
 export type MovieOtt = MovieSummary & {
   release_dates: MovieDetails["release_dates"];

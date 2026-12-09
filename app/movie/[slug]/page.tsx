@@ -9,7 +9,7 @@ import { JsonLd } from "@/components/JsonLd";
 import { TitleCard } from "@/components/TitleCard";
 import { Trailer } from "@/components/Trailer";
 import { WhereToWatch } from "@/components/WhereToWatch";
-import { formatDate, indiaRelease, initials, languageName, listJoin, movieHref, parseIdFromSlug, pickTrailer, runtime, slugLang, year } from "@/lib/format";
+import { formatDate, indiaRelease, initials, languageName, listJoin, movieHref, personHref, parseIdFromSlug, pickTrailer, runtime, slugLang, year } from "@/lib/format";
 import { genreHref } from "@/lib/genres";
 import { groupOffers, providerLabel, streamingNames, watchUrl } from "@/lib/providers";
 import { getMovie, img, REGION, TmdbError } from "@/lib/tmdb";
@@ -219,7 +219,7 @@ export default async function MoviePage({ params }: Props) {
                   ...cast.map((c) => ({ id: c.id, name: c.name, role: c.character, profile_path: c.profile_path }))].map((p, i) => {
                   const photo = img(p.profile_path, "w185");
                   return (
-                    <Link key={`${p.id}-${i}`} href={`/person/${p.id}`}>
+                    <Link key={`${p.id}-${i}`} href={personHref(p)}>
                       <span className="avatar">
                         {photo ? <Image src={photo} alt="" fill sizes="96px" /> : initials(p.name)}
                       </span>

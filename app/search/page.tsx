@@ -3,7 +3,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { SearchIcon } from "@/components/icons";
 import { TitleCard } from "@/components/TitleCard";
-import { initials } from "@/lib/format";
+import { initials, personHref } from "@/lib/format";
 import { img, searchMulti } from "@/lib/tmdb";
 import type { PersonSummary, TitleSummary } from "@/lib/types";
 
@@ -83,7 +83,7 @@ export default async function SearchPage({ searchParams }: Props) {
             {people.map((p) => {
               const photo = img(p.profile_path, "w185");
               return (
-                <Link key={p.id} href={`/person/${p.id}`}>
+                <Link key={p.id} href={personHref(p)}>
                   <span className="avatar">{photo ? <Image src={photo} alt="" fill sizes="96px" /> : initials(p.name)}</span>
                   <span className="nm">{p.name}</span>
                   {p.known_for_department && <span className="rl">{p.known_for_department}</span>}

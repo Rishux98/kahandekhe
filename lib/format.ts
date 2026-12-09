@@ -153,3 +153,18 @@ export function pickTrailer(videos: Video[], { teasers = false } = {}) {
   }
   return null;
 }
+
+/** /person/1485519-jitendra-kumar */
+export function personHref(p: { id: number; name: string }) {
+  const s = slugify(p.name);
+  return `/person/${p.id}${s ? `-${s}` : ""}`;
+}
+
+/** Whole years between two dates (to today if no end). */
+export function age(birthday: string, until?: string | null) {
+  const b = new Date(`${birthday}T00:00:00Z`);
+  const e = until ? new Date(`${until}T00:00:00Z`) : new Date();
+  let years = e.getUTCFullYear() - b.getUTCFullYear();
+  if (e.getUTCMonth() < b.getUTCMonth() || (e.getUTCMonth() === b.getUTCMonth() && e.getUTCDate() < b.getUTCDate())) years--;
+  return years;
+}

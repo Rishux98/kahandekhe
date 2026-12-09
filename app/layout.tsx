@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Inter, Noto_Sans_Devanagari, Teko } from "next/font/google";
+import { Inter, Noto_Sans_Devanagari, Saira_Condensed, Teko } from "next/font/google";
 import { BottomNav } from "@/components/BottomNav";
 import { Footer } from "@/components/Footer";
 import { Header } from "@/components/Header";
@@ -9,6 +9,8 @@ import "./globals.css";
 
 const teko = Teko({ subsets: ["latin", "devanagari"], weight: ["500", "600"], variable: "--f-teko", display: "swap" });
 const inter = Inter({ subsets: ["latin"], variable: "--f-inter", display: "swap" });
+// Wordmark only (see components/Logo.tsx).
+const saira = Saira_Condensed({ subsets: ["latin"], weight: "800", variable: "--f-saira", display: "swap" });
 const deva = Noto_Sans_Devanagari({ subsets: ["devanagari"], weight: ["400", "600", "700"], variable: "--f-deva", display: "swap" });
 
 export const metadata: Metadata = {
@@ -27,7 +29,7 @@ export const viewport: Viewport = { themeColor: "#121215", width: "device-width"
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en-IN" className={`${teko.variable} ${inter.variable} ${deva.variable}`} suppressHydrationWarning>
+    <html lang="en-IN" className={`${teko.variable} ${inter.variable} ${deva.variable} ${saira.variable}`} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
       </head>

@@ -81,10 +81,12 @@ button { font: inherit; }
 @media (max-width: 900px) { .desktop-only { display: none !important; } }
 
 /* ---- logo ---- */
-.logo { display: inline-flex; align-items: center; gap: 10px; text-decoration: none; color: var(--tx); font: 600 26px/1 var(--font-display); letter-spacing: 0.02em; }
-.logo:hover { color: var(--tx); }
-.logo b { color: var(--ac); font-weight: 600; }
-.logo .mk { width: 34px; height: 34px; border-radius: 10px; background: var(--ac); color: #1a0f05; display: grid; place-items: center; }
+/* Wordmark: Saira Condensed ExtraBold — "Kahan" cream (ink on light), "Dekhe" brand orange. */
+.logo { --logo-ink: #f5efe6; display: inline-flex; align-items: center; gap: 10px; text-decoration: none; color: var(--logo-ink); font: 800 26px/1 var(--f-saira, "Saira Condensed"), var(--font-display); letter-spacing: 0.01em; }
+html.light .logo { --logo-ink: #15120f; }
+.logo:hover { color: var(--logo-ink); }
+.logo b { color: #ff8a1f; font-weight: 800; }
+.logo .mk { width: 34px; height: 34px; flex: none; display: block; }
 
 /* ---- header ---- */
 .hdr {

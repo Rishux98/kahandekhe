@@ -17,6 +17,7 @@ export const CACHE = {
   lists: 60 * 60 * 3, // trending, popular, new releases
   search: 60 * 60, // search results
   providers: 60 * 60 * 24 * 30, // India's list of streaming platforms barely changes
+  sitemap: 60 * 60 * 24, // the sitemap is rebuilt daily; its lists must not refresh sooner
 } as const;
 
 export class TmdbError extends Error {
@@ -131,8 +132,13 @@ export function getPlatformTitles<K extends Kind>(kind: K, providerIds: number[]
   );
 }
 
+/** Trending worldwide on TMDB this week. */
+export function getTrending<K extends Kind>(kind: K, page = 1, revalidate: number = CACHE.lists) {
+  return tmdb<ListOf<K>>(`/trending/${kind}/week`, { page }, revalidate);
+}
+
 /** Popular titles you can watch in India (on any platform, to stream, rent or buy). */
-export function getPopularInIndia<K extends Kind>(kind: K, page = 1) {
+export function getPopularInIndia<K extends Kind>(kind: K, page = 1, revalidate: number = CACHE.lists) {
   return tmdb<ListOf<K>>(
     `/discover/${kind}`,
     {
@@ -142,7 +148,7 @@ export function getPopularInIndia<K extends Kind>(kind: K, page = 1) {
       "vote_count.gte": 20,
       page,
     },
-    CACHE.lists,
+    revalidate,
   );
 }
 

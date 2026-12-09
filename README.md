@@ -36,6 +36,7 @@ Built with Next.js (App Router) + TypeScript. Data from the TMDB API, streaming 
 | `/new-on-ott` | Latest releases now streaming, grouped by platform |
 | `/search?q=` | Movies, TV shows and people results (not indexed by Google) |
 | `robots.txt` | Allows crawling, blocks `/search` |
+| `sitemap.xml` | Home, browse pages, every main platform page, and popular-in-India + trending movie and TV pages (~350 URLs). Rebuilt daily |
 
 SEO built in: one H1 per page, breadcrumbs, canonical URLs, page titles like *"Where to watch X (2024) online in India"*, `Movie` + `FAQPage` structured data, server-rendered HTML.
 
@@ -65,6 +66,7 @@ lib/
 - Movie and TV pages are built on first visit, then served from cache and refreshed every **12 h** (`revalidate`).
 - Home rails and browse pages refresh every **3 h**; search results are cached **1 h**.
 - India's platform list is cached **30 days**.
+- `sitemap.xml` is rebuilt once a **day**; its TMDB calls use the same daily cache so they don't make it refresh sooner. Its URLs use `NEXT_PUBLIC_SITE_URL`.
 - All TMDB requests go through `lib/tmdb.ts`, so adding Upstash Redis later (search cache, rate limiting) is a change in one file.
 
 ## Before you earn money from this

@@ -6,9 +6,8 @@ import { cache } from "react";
 import { AdSlot } from "@/components/AdSlot";
 import { BellIcon, BookmarkIcon, PlayIcon, StarIcon } from "@/components/icons";
 import { JsonLd } from "@/components/JsonLd";
-import { SeasonWhereToWatch, type SeasonOffer } from "@/components/SeasonWhereToWatch";
+import { SeasonProvider, SeasonTrailer, SeasonWhereToWatch, type SeasonOffer } from "@/components/SeasonPicker";
 import { TitleCard } from "@/components/TitleCard";
-import { Trailer } from "@/components/Trailer";
 import {
   formatDate,
   indiaTvRating,
@@ -16,6 +15,7 @@ import {
   languageName,
   listJoin,
   parseIdFromSlug,
+  pickTrailer,
   runtime,
   slugLang,
   tvHref,
@@ -24,7 +24,7 @@ import {
   type TvStatus,
 } from "@/lib/format";
 import { groupOffers, providerLabel, streamingNames, watchUrl } from "@/lib/providers";
-import { getTv, getTvSeasonProviders, img, REGION, TmdbError } from "@/lib/tmdb";
+import { getTv, getTvSeasonProviders, getTvSeasonVideos, img, REGION, TmdbError } from "@/lib/tmdb";
 import type { EpisodeSummary, TvDetails } from "@/lib/types";
 
 // Rebuild each show page in the background at most every 12 hours.
@@ -60,18 +60,28 @@ function airedSeasons(t: TvDetails) {
     .sort((a, b) => a.season_number - b.season_number);
 }
 
-/** India availability for each aired season. A failed lookup just leaves that season out. */
+/**
+ * India availability and the trailer for each aired season. A failed availability
+ * lookup leaves that season out; a failed trailer lookup just means no season trailer.
+ */
 async function loadSeasonOffers(t: TvDetails): Promise<SeasonOffer[]> {
   const seasons = airedSeasons(t).slice(-MAX_SEASONS);
   const offers = await Promise.all(
-    seasons.map(async (s) => {
-      try {
-        const res = await getTvSeasonProviders(t.id, s.season_number);
-        return { number: s.season_number, name: seasonName(s.season_number, s.name), region: res.results[REGION] };
-      } catch (e) {
-        console.error(e);
-        return null;
-      }
+    seasons.map(async (s): Promise<SeasonOffer | null> => {
+      const [providers, videos] = await Promise.all([
+        getTvSeasonProviders(t.id, s.season_number).catch((e) => {
+          console.error(e);
+          return null;
+        }),
+        getTvSeasonVideos(t.id, s.season_number).catch(() => ({ results: [] })),
+      ]);
+      if (!providers) return null;
+      return {
+        number: s.season_number,
+        name: seasonName(s.season_number, s.name),
+        region: providers.results[REGION],
+        trailer: pickTrailer(videos.results, { teasers: true })?.key ?? null,
+      };
     }),
   );
   return offers.filter((o): o is SeasonOffer => o !== null);
@@ -119,9 +129,8 @@ export default async function TvPage({ params }: Props) {
   const seasons = airedSeasons(t);
   const upcoming = t.seasons.filter((s) => s.season_number > 0 && !seasons.includes(s));
   const cast = t.aggregate_credits.cast.slice(0, 15);
-  const trailer =
-    t.videos.results.find((v) => v.site === "YouTube" && v.type === "Trailer" && v.official) ??
-    t.videos.results.find((v) => v.site === "YouTube" && v.type === "Trailer");
+  const trailer = pickTrailer(t.videos.results);
+  const hasTrailer = Boolean(trailer || seasonOffers.some((s) => s.trailer));
   const similar = (t.recommendations.results.length ? t.recommendations.results : t.similar.results).slice(0, 12);
   const languages = t.spoken_languages.map((l) => l.english_name).filter(Boolean);
   const backdrop = img(t.backdrop_path, "w1280");
@@ -227,7 +236,7 @@ export default async function TvPage({ params }: Props) {
               <BookmarkIcon size={18} />
               Watchlist
             </Link>
-            {trailer && (
+            {hasTrailer && (
               <a className="btn btn-sec" href="#trailer">
                 <PlayIcon size={16} />
                 Trailer
@@ -238,119 +247,117 @@ export default async function TvPage({ params }: Props) {
       </div>
 
       <main className="wrap mv-main">
-        <div className="mv-col">
-          {/* The answer to "kahan dekhe?" — must stay first on mobile. */}
-          <SeasonWhereToWatch title={t.name} region={region} seasons={seasonOffers} />
+        {/* The season picked above "where to watch" also switches the trailer below. */}
+        <SeasonProvider seasons={seasonOffers}>
+          <div className="mv-col">
+            {/* The answer to "kahan dekhe?" — must stay first on mobile. */}
+            <SeasonWhereToWatch title={t.name} region={region} />
 
-          <AdSlot w={728} h={90} label="728×90 leaderboard" className="desktop-only" />
-          <AdSlot w={320} h={100} label="320×100 · after where-to-watch" className="mobile-only" />
+            <AdSlot w={728} h={90} label="728×90 leaderboard" className="desktop-only" />
+            <AdSlot w={320} h={100} label="320×100 · after where-to-watch" className="mobile-only" />
 
-          {t.overview && (
-            <section className="stack" style={{ gap: 12 }}>
-              <h2 className="t-h2">Story</h2>
-              <p className="t-body" style={{ maxWidth: 760 }}>
-                {t.overview}
-              </p>
-              <div className="row wrap-items" style={{ gap: 8 }}>
-                {t.genres.map((g) => (
-                  <Link key={g.id} className="pill sm" href={`/genre/${g.id}-${g.name.toLowerCase().replace(/\W+/g, "-")}`}>
-                    {g.name}
-                  </Link>
-                ))}
-              </div>
-            </section>
-          )}
-
-          {(seasons.length > 0 || t.next_episode_to_air) && (
-            <section className="stack" style={{ gap: 14 }}>
-              <h2 className="t-h2">Seasons &amp; episodes</h2>
-              <EpisodeNews t={t} status={status} />
-              <div className="season-list">
-                {[...seasons, ...upcoming].map((s) => {
-                  const sp = img(s.poster_path, "w92");
-                  const aired = seasons.includes(s);
-                  return (
-                    <div key={s.id} className="season-row">
-                      <div className="poster">
-                        {sp ? <Image src={sp} alt="" fill sizes="56px" /> : <span className="pt">S{s.season_number}</span>}
-                      </div>
-                      <div className="stack" style={{ gap: 2, minWidth: 0 }}>
-                        <span style={{ fontWeight: 600 }}>{seasonName(s.season_number, s.name)}</span>
-                        <span className="mu t-small">
-                          {aired
-                            ? [year(s.air_date), `${s.episode_count} episode${s.episode_count === 1 ? "" : "s"}`].filter(Boolean).join(" · ")
-                            : s.air_date
-                              ? `Coming ${formatDate(s.air_date)}`
-                              : "Announced"}
-                        </span>
-                      </div>
-                    </div>
-                  );
-                })}
-              </div>
-            </section>
-          )}
-
-          {trailer && (
-            <section id="trailer" className="stack" style={{ gap: 14, scrollMarginTop: 80 }}>
-              <h2 className="t-h2">Trailer</h2>
-              <Trailer youtubeKey={trailer.key} title={t.name} />
-            </section>
-          )}
-
-          {(cast.length > 0 || t.created_by.length > 0) && (
-            <section>
-              <div className="sec-h">
-                <h2 className="t-h2">Cast &amp; crew</h2>
-              </div>
-              <div className="rail cast" style={{ gap: 12 }}>
-                {[
-                  ...t.created_by.slice(0, 2).map((c) => ({ id: c.id, name: c.name, role: "Creator", profile_path: c.profile_path })),
-                  ...cast.map((c) => ({
-                    id: c.id,
-                    name: c.name,
-                    role: c.roles[0]?.character ?? "",
-                    profile_path: c.profile_path,
-                  })),
-                ].map((p, i) => {
-                  const photo = img(p.profile_path, "w185");
-                  return (
-                    <Link key={`${p.id}-${i}`} href={`/person/${p.id}`}>
-                      <span className="avatar">{photo ? <Image src={photo} alt="" fill sizes="96px" /> : initials(p.name)}</span>
-                      <span className="nm">{p.name}</span>
-                      {p.role && <span className="rl">{p.role}</span>}
+            {t.overview && (
+              <section className="stack" style={{ gap: 12 }}>
+                <h2 className="t-h2">Story</h2>
+                <p className="t-body" style={{ maxWidth: 760 }}>
+                  {t.overview}
+                </p>
+                <div className="row wrap-items" style={{ gap: 8 }}>
+                  {t.genres.map((g) => (
+                    <Link key={g.id} className="pill sm" href={`/genre/${g.id}-${g.name.toLowerCase().replace(/\W+/g, "-")}`}>
+                      {g.name}
                     </Link>
-                  );
-                })}
-              </div>
-            </section>
-          )}
+                  ))}
+                </div>
+              </section>
+            )}
 
-          {similar.length > 0 && (
-            <section>
-              <div className="sec-h">
-                <h2 className="t-h2">If you liked {t.name}</h2>
-              </div>
-              <div className="rail">
-                {similar.map((s) => (
-                  <TitleCard key={s.id} item={s} width={170} />
-                ))}
-              </div>
-            </section>
-          )}
+            {(seasons.length > 0 || t.next_episode_to_air) && (
+              <section className="stack" style={{ gap: 14 }}>
+                <h2 className="t-h2">Seasons &amp; episodes</h2>
+                <EpisodeNews t={t} status={status} />
+                <div className="season-list">
+                  {[...seasons, ...upcoming].map((s) => {
+                    const sp = img(s.poster_path, "w92");
+                    const aired = seasons.includes(s);
+                    return (
+                      <div key={s.id} className="season-row">
+                        <div className="poster">
+                          {sp ? <Image src={sp} alt="" fill sizes="56px" /> : <span className="pt">S{s.season_number}</span>}
+                        </div>
+                        <div className="stack" style={{ gap: 2, minWidth: 0 }}>
+                          <span style={{ fontWeight: 600 }}>{seasonName(s.season_number, s.name)}</span>
+                          <span className="mu t-small">
+                            {aired
+                              ? [year(s.air_date), `${s.episode_count} episode${s.episode_count === 1 ? "" : "s"}`].filter(Boolean).join(" · ")
+                              : s.air_date
+                                ? `Coming ${formatDate(s.air_date)}`
+                                : "Announced"}
+                          </span>
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              </section>
+            )}
 
-          <section className="faq">
-            <h2 className="t-h2" style={{ marginBottom: 8 }}>
-              Questions about {t.name}
-            </h2>
-            {faqs.map((f) => (
-              <details key={f.q}>
-                <summary>{f.q}</summary>
-                <p>{f.a}</p>
-              </details>
-            ))}
-          </section>
-        </div>
+            <SeasonTrailer title={t.name} showTrailer={trailer?.key ?? null} />
+
+            {(cast.length > 0 || t.created_by.length > 0) && (
+              <section>
+                <div className="sec-h">
+                  <h2 className="t-h2">Cast &amp; crew</h2>
+                </div>
+                <div className="rail cast" style={{ gap: 12 }}>
+                  {[
+                    ...t.created_by.slice(0, 2).map((c) => ({ id: c.id, name: c.name, role: "Creator", profile_path: c.profile_path })),
+                    ...cast.map((c) => ({
+                      id: c.id,
+                      name: c.name,
+                      role: c.roles[0]?.character ?? "",
+                      profile_path: c.profile_path,
+                    })),
+                  ].map((p, i) => {
+                    const photo = img(p.profile_path, "w185");
+                    return (
+                      <Link key={`${p.id}-${i}`} href={`/person/${p.id}`}>
+                        <span className="avatar">{photo ? <Image src={photo} alt="" fill sizes="96px" /> : initials(p.name)}</span>
+                        <span className="nm">{p.name}</span>
+                        {p.role && <span className="rl">{p.role}</span>}
+                      </Link>
+                    );
+                  })}
+                </div>
+              </section>
+            )}
+
+            {similar.length > 0 && (
+              <section>
+                <div className="sec-h">
+                  <h2 className="t-h2">If you liked {t.name}</h2>
+                </div>
+                <div className="rail">
+                  {similar.map((s) => (
+                    <TitleCard key={s.id} item={s} width={170} />
+                  ))}
+                </div>
+              </section>
+            )}
+
+            <section className="faq">
+              <h2 className="t-h2" style={{ marginBottom: 8 }}>
+                Questions about {t.name}
+              </h2>
+              {faqs.map((f) => (
+                <details key={f.q}>
+                  <summary>{f.q}</summary>
+                  <p>{f.a}</p>
+                </details>
+              ))}
+            </section>
+          </div>
+        </SeasonProvider>
 
         <aside className="mv-side" aria-label="Details">
           <div className="panel" style={{ padding: "18px 20px" }}>

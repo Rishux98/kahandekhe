@@ -9,7 +9,7 @@ import { JsonLd } from "@/components/JsonLd";
 import { TitleCard } from "@/components/TitleCard";
 import { Trailer } from "@/components/Trailer";
 import { WhereToWatch } from "@/components/WhereToWatch";
-import { formatDate, indiaRelease, initials, languageName, listJoin, movieHref, parseIdFromSlug, runtime, slugLang, year } from "@/lib/format";
+import { formatDate, indiaRelease, initials, languageName, listJoin, movieHref, parseIdFromSlug, pickTrailer, runtime, slugLang, year } from "@/lib/format";
 import { groupOffers, providerLabel, streamingNames, watchUrl } from "@/lib/providers";
 import { getMovie, img, REGION, TmdbError } from "@/lib/tmdb";
 import type { MovieDetails } from "@/lib/types";
@@ -70,9 +70,7 @@ export default async function MoviePage({ params }: Props) {
   const director = m.credits.crew.find((c) => c.job === "Director");
   const cast = m.credits.cast.slice(0, 12);
   const crew = m.credits.crew.filter((c) => ["Director", "Screenplay", "Writer", "Original Music Composer"].includes(c.job)).slice(0, 3);
-  const trailer =
-    m.videos.results.find((v) => v.site === "YouTube" && v.type === "Trailer" && v.official) ??
-    m.videos.results.find((v) => v.site === "YouTube" && v.type === "Trailer");
+  const trailer = pickTrailer(m.videos.results);
   const similar = (m.recommendations.results.length ? m.recommendations.results : m.similar.results).slice(0, 12);
   const languages = m.spoken_languages.map((l) => l.english_name).filter(Boolean);
   const backdrop = img(m.backdrop_path, "w1280");

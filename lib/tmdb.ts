@@ -1,5 +1,5 @@
 import "server-only";
-import type { MovieDetails, MovieSummary, Paged, SearchResult, SeasonProviders, TvDetails, TvSummary, WatchProvider } from "./types";
+import type { MovieDetails, MovieSummary, Paged, SearchResult, SeasonProviders, TvDetails, TvSummary, Video, WatchProvider } from "./types";
 
 /**
  * The single place the app talks to TMDB.
@@ -10,6 +10,8 @@ import type { MovieDetails, MovieSummary, Paged, SearchResult, SeasonProviders, 
 const BASE = process.env.TMDB_API_BASE ?? "https://api.themoviedb.org/3";
 export const REGION = "IN";
 const LANGUAGE = "en-IN";
+// Trailers in Indian languages and English, plus ones with no language set.
+const VIDEO_LANGUAGES = "hi,en,ta,te,ml,kn,null";
 
 // How long Next.js keeps each kind of response before refetching (seconds).
 export const CACHE = {
@@ -58,7 +60,7 @@ export function getMovie(id: number) {
     `/movie/${id}`,
     {
       append_to_response: "credits,videos,release_dates,watch/providers,recommendations,similar",
-      include_video_language: "hi,en,ta,te,ml,kn,null",
+      include_video_language: VIDEO_LANGUAGES,
     },
     CACHE.details,
   );
@@ -69,7 +71,7 @@ export function getTv(id: number) {
     `/tv/${id}`,
     {
       append_to_response: "aggregate_credits,videos,content_ratings,watch/providers,recommendations,similar",
-      include_video_language: "hi,en,ta,te,ml,kn,null",
+      include_video_language: VIDEO_LANGUAGES,
     },
     CACHE.details,
   );
@@ -78,6 +80,15 @@ export function getTv(id: number) {
 /** Where one season is available (it can differ from the show as a whole). */
 export function getTvSeasonProviders(id: number, season: number) {
   return tmdb<SeasonProviders>(`/tv/${id}/season/${season}/watch/providers`, {}, CACHE.details);
+}
+
+/** Trailers and teasers made for one season (many shows have them only for later seasons). */
+export function getTvSeasonVideos(id: number, season: number) {
+  return tmdb<{ results: Video[] }>(
+    `/tv/${id}/season/${season}/videos`,
+    { include_video_language: VIDEO_LANGUAGES },
+    CACHE.details,
+  );
 }
 
 export function getTrendingMovies() {

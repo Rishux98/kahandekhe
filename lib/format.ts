@@ -1,4 +1,4 @@
-import type { MovieDetails, TitleSummary, TvDetails, TvSummary } from "./types";
+import type { MovieDetails, TitleSummary, TvDetails, TvSummary, Video } from "./types";
 
 export function slugify(s: string) {
   return s
@@ -131,4 +131,15 @@ export function newestFirst(items: TitleSummary[]) {
 export function uniqueById<T extends { id: number }>(items: T[]) {
   const seen = new Set<number>();
   return items.filter((t) => (seen.has(t.id) ? false : (seen.add(t.id), true)));
+}
+
+/** Best YouTube trailer from TMDB's videos: official first. Teasers count only if asked for. */
+export function pickTrailer(videos: Video[], { teasers = false } = {}) {
+  const types = teasers ? ["Trailer", "Teaser"] : ["Trailer"];
+  for (const type of types) {
+    const yt = videos.filter((v) => v.site === "YouTube" && v.type === type);
+    const hit = yt.find((v) => v.official) ?? yt[0];
+    if (hit) return hit;
+  }
+  return null;
 }

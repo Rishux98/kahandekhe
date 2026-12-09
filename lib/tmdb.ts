@@ -115,6 +115,11 @@ export function getIndiaProviders() {
   return tmdb<{ results: WatchProvider[] }>(`/watch/providers/movie`, { watch_region: REGION }, CACHE.providers);
 }
 
+/** Every language TMDB knows (ISO 639-1 codes). Cached for 30 days. */
+export function getTmdbLanguages() {
+  return tmdb<{ iso_639_1: string; english_name: string; name: string }[]>(`/configuration/languages`, {}, CACHE.providers);
+}
+
 export type Kind = "movie" | "tv";
 type ListOf<K extends Kind> = Paged<K extends "movie" ? MovieSummary : TvSummary>;
 
@@ -165,6 +170,29 @@ export function getPopularInIndia<K extends Kind>(kind: K, page = 1, revalidate:
       page,
     },
     revalidate,
+  );
+}
+
+// ---- by language --------------------------------------------------------
+
+/**
+ * Titles in one original language that you can watch in India.
+ * "new" = latest released first (streaming only), "popular", "top" = best rated with enough votes.
+ */
+export function getLanguageTitles<K extends Kind>(kind: K, language: string, sort: "new" | "popular" | "top", page = 1) {
+  const date = kind === "movie" ? "primary_release_date" : "first_air_date";
+  return tmdb<ListOf<K>>(
+    `/discover/${kind}`,
+    {
+      with_original_language: language,
+      watch_region: REGION,
+      with_watch_monetization_types: sort === "new" ? "flatrate|free|ads" : "flatrate|free|ads|rent|buy",
+      sort_by: sort === "new" ? `${date}.desc` : sort === "top" ? "vote_average.desc" : "popularity.desc",
+      [`${date}.lte`]: today(),
+      "vote_count.gte": sort === "top" ? 100 : sort === "new" ? 3 : 10,
+      page,
+    },
+    CACHE.lists,
   );
 }
 

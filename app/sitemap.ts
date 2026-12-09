@@ -1,5 +1,6 @@
 import type { MetadataRoute } from "next";
 import { titleHref, uniqueById } from "@/lib/format";
+import { featuredLanguages } from "@/lib/languages";
 import { getPlatforms, type Platform } from "@/lib/platforms";
 import { siteUrl } from "@/lib/site";
 import { CACHE, getPopularInIndia, getTrending, orEmpty, type Kind } from "@/lib/tmdb";
@@ -59,6 +60,12 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
         changeFrequency: "daily" as const,
         priority: 0.7,
       })),
+    ...featuredLanguages().map((l) => ({
+      url: `${siteUrl}/language/${l.slug}`,
+      lastModified: now,
+      changeFrequency: "daily" as const,
+      priority: 0.7,
+    })),
     // Title pages: no lastModified, since we don't know when their data last changed.
     ...[...movies, ...shows].map((t) => ({
       url: `${siteUrl}${titleHref(t)}`,

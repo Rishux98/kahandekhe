@@ -33,7 +33,17 @@ export function runtime(min: number | null | undefined) {
 }
 
 const langNames = new Intl.DisplayNames(["en"], { type: "language" });
+
+/** Names Indian viewers search for, where the browser's list says otherwise (it says "Bangla"). */
+const LANGUAGE_NAMES: Record<string, string> = {
+  bn: "Bengali",
+  cn: "Cantonese", // TMDB's own code; not a real ISO code, so the browser doesn't know it
+  xx: "No language",
+};
+
+/** The one name used for a language everywhere: on pages, in links and in /language/[slug]. */
 export function languageName(code: string) {
+  if (LANGUAGE_NAMES[code]) return LANGUAGE_NAMES[code];
   try {
     return langNames.of(code) ?? code;
   } catch {
@@ -93,9 +103,9 @@ export function listJoin(items: string[]) {
   return `${items.slice(0, -1).join(", ")} and ${items.at(-1)}`;
 }
 
-/** "hi" → "hindi", used in /language/... links. */
+/** "hi" → "hindi", "bn" → "bengali": the slug of /language/[slug]. */
 export function slugLang(code: string) {
-  return languageName(code).toLowerCase().replace(/\W+/g, "-");
+  return slugify(languageName(code));
 }
 
 export type TvStatus = { label: "Ongoing" | "Ended" | "Cancelled" | "Upcoming"; ended: boolean };

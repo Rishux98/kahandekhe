@@ -1,9 +1,62 @@
-# KahanDekhe
+<p align="center">
+  <img src="app/icon.svg" width="72" alt="KahanDekhe logo">
+</p>
 
-**Har movie. Har OTT. Ek search.**
-Find where to legally watch any movie in India.
+<h1 align="center">KahanDekhe</h1>
 
-Built with Next.js (App Router) + TypeScript. Data from the TMDB API, streaming availability from JustWatch (via TMDB).
+<p align="center">
+  <b>Har movie. Har OTT. Ek search.</b><br>
+  Find where to legally watch any movie or web series in India: Netflix, Prime Video, JioHotstar, Zee5, SonyLIV, aha and more.
+</p>
+
+<p align="center">
+  <a href="https://kahandekhe.vercel.app"><b>Live site →</b></a>
+</p>
+
+<p align="center">
+  <img alt="Next.js 16" src="https://img.shields.io/badge/Next.js-16-000000?logo=nextdotjs">
+  <img alt="React 19" src="https://img.shields.io/badge/React-19-149eca?logo=react&logoColor=white">
+  <img alt="TypeScript" src="https://img.shields.io/badge/TypeScript-strict-3178c6?logo=typescript&logoColor=white">
+  <img alt="Firebase" src="https://img.shields.io/badge/Firebase-Auth%20%2B%20Firestore-ffca28?logo=firebase&logoColor=black">
+  <img alt="TMDB" src="https://img.shields.io/badge/Data-TMDB%20%2B%20JustWatch-01b4e4?logo=themoviedatabase&logoColor=white">
+  <img alt="Vercel" src="https://img.shields.io/badge/Hosted%20on-Vercel-000000?logo=vercel">
+</p>
+
+<p align="center">
+  <img src="docs/screenshots/home-dark.jpg" alt="KahanDekhe home page in dark mode" width="900">
+</p>
+
+## Features
+
+- **Where to watch in India:** every movie and show page lists streaming, free-with-ads, rent and buy options, with a button straight to the platform.
+- **Season by season:** TV shows have a season picker, because different seasons are often on different platforms. Each season has its own trailer too.
+- **What's new and what's coming:** *New on OTT* shows what just arrived; *Coming to OTT* shows confirmed OTT dates, upcoming seasons and films still in theatres.
+- **Browse your way:** by platform, language (Hindi, Tamil, Telugu, Malayalam and more), genre, or actor and director.
+- **Watchlist:** sign in with Google or email and save titles to your own list, synced across devices.
+- **Fast and searchable:** server-rendered pages with caching, structured data for Google, a sitemap, and light and dark themes.
+- **Works on phones:** a mobile layout with a bottom navigation bar.
+
+## Screenshots
+
+| Movie page | TV show page with season picker |
+|---|---|
+| <img src="docs/screenshots/movie.jpg" alt="Movie page: where to watch Kalki 2898 AD in India"> | <img src="docs/screenshots/tv.jpg" alt="TV page: where to watch Panchayat, season by season"> |
+| **Coming to OTT** | **Platform page** |
+| <img src="docs/screenshots/coming-to-ott.jpg" alt="Coming to OTT: confirmed release dates"> | <img src="docs/screenshots/platform.jpg" alt="What to watch on Netflix in India"> |
+
+| Light mode | Mobile |
+|---|---|
+| <img src="docs/screenshots/home-light.jpg" alt="Home page in light mode" width="560"> | <img src="docs/screenshots/mobile.jpg" alt="Movie page on a phone" width="240"> |
+
+## Tech stack
+
+| | |
+|---|---|
+| Framework | Next.js 16 (App Router, Turbopack), React 19, TypeScript |
+| Data | TMDB API; streaming availability from JustWatch (via TMDB) |
+| Sign-in and watchlist | Firebase Authentication and Cloud Firestore (loaded only when needed) |
+| Hosting | Vercel, with incremental static regeneration |
+| Styling | Plain CSS with design tokens, no UI library |
 
 ## Run it locally
 
@@ -42,7 +95,7 @@ Watchlists live at `users/{uid}/watchlist/{movie-123 | tv-456}` and store what a
 3. Add environment variables `TMDB_READ_TOKEN` and `NEXT_PUBLIC_SITE_URL` (e.g. `https://kahandekhe.vercel.app`).
 4. Deploy. Every push to `main` redeploys automatically.
 
-## What's built (Phase 1 start)
+## Pages
 
 | Route | What it does |
 |---|---|
@@ -60,7 +113,7 @@ Watchlists live at `users/{uid}/watchlist/{movie-123 | tv-456}` and store what a
 | `/watchlist` | The signed-in user's saved movies and shows (filter all / movies / TV, remove). Not indexed |
 | `/login`, `/profile` | Log in with Google or email + password (sign up, password reset); profile with sign-out. Not indexed |
 | `/search?q=` | Movies, TV shows and people results (not indexed by Google) |
-| `robots.txt` | Allows crawling, blocks `/search` |
+| `robots.txt` | Allows crawling, blocks `/search`, `/login`, `/profile` and `/watchlist` |
 | `sitemap.xml` | Home, browse pages, every main platform page, and popular-in-India + trending movie and TV pages (~350 URLs). Rebuilt daily |
 
 SEO built in: one H1 per page, breadcrumbs, canonical URLs, page titles like *"Where to watch X (2024) online in India"*, `Movie` + `FAQPage` structured data, server-rendered HTML.
@@ -95,9 +148,10 @@ lib/
   firebase-db.ts        Firestore (loaded only for signed-in visitors)
   watch-item.ts         watchlist item shape + converters (safe on the server)
   watchlist.ts          watchlist reads/writes in Firestore (browser only)
-firestore.rules         Firestore security rules (paste into the Firebase console)
   format.ts             slugs, dates, runtime, India release info
   types.ts              TMDB response types
+docs/screenshots/       images used in this README
+firestore.rules         Firestore security rules (paste into the Firebase console)
 ```
 
 ## Caching
@@ -113,9 +167,13 @@ firestore.rules         Firestore security rules (paste into the Firebase consol
 - TMDB's free API key is for **non-commercial** use. Before turning on ads or affiliate links, email TMDB for a commercial licence.
 - Keep the TMDB and JustWatch credit in the footer (already there) — it's required.
 
-## Known gaps / next steps
+## Known gaps and next steps
 
 - "Watch on …" buttons open a search for the title on Netflix, Prime Video, YouTube and Apple TV. For other platforms they open TMDB's watch page for the title. Proper deep links (and affiliate links) come later in `lib/providers.ts`.
 - TMDB doesn't give rental/purchase prices, so rows show "Rent" / "Buy" instead of ₹ amounts.
 - Discover can't sort by the date a title *arrived* on a platform, so "new on" lists sort by release date (only titles already released, with a few votes).
 - "Notify me" alerts are placeholders. Login and the watchlist work once Firebase is set up.
+
+## Credits
+
+Movie and TV data from [TMDB](https://www.themoviedb.org/). Streaming availability from [JustWatch](https://www.justwatch.com/). This product uses the TMDB API but is not endorsed or certified by TMDB.

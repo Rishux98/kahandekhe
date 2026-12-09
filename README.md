@@ -1,6 +1,6 @@
 # KahanDekhe
 
-**Kya dekhna hai? Kahan dekhe — sab ek jagah.**
+**Har movie. Har OTT. Ek search.**
 Find where to legally watch any movie in India.
 
 Built with Next.js (App Router) + TypeScript. Data from the TMDB API, streaming availability from JustWatch (via TMDB).

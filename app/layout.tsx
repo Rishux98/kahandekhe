@@ -23,7 +23,7 @@ export const metadata: Metadata = {
     template: "%s | KahanDekhe",
   },
   description:
-    "Find where to watch any movie or TV show in India — Netflix, Prime Video, JioHotstar, Zee5, SonyLIV, Aha and more. Kya dekhna hai? Kahan dekhe — sab ek jagah.",
+    "Find where to watch any movie or TV show in India — Netflix, Prime Video, JioHotstar, Zee5, SonyLIV, Aha and more. Har movie. Har OTT. Ek search.",
   openGraph: { siteName: "KahanDekhe", locale: "en_IN", type: "website" },
 };
 

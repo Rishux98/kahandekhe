@@ -15,7 +15,7 @@ export function Footer() {
         <div className="foot-col" style={{ gap: 14 }}>
           <Logo />
           <p className="mu" style={{ maxWidth: 300 }}>
-            Kya dekhna hai? Kahan dekhe — sab ek jagah.
+            Har movie. Har OTT. Ek search.
           </p>
         </div>
         {COLS.map((c) => (

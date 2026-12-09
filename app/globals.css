@@ -259,10 +259,12 @@ html.light .backdrop::after { background: linear-gradient(180deg, rgba(10,10,12,
 .hwall::after {
   content: ""; position: absolute; inset: 0;
   background:
-    linear-gradient(90deg, color-mix(in srgb, var(--bg) 90%, transparent) 0%, color-mix(in srgb, var(--bg) 82%, transparent) 50%, color-mix(in srgb, var(--bg) 76%, transparent) 100%),
+    linear-gradient(90deg, color-mix(in srgb, var(--bg) 78%, transparent) 0%, color-mix(in srgb, var(--bg) 55%, transparent) 50%, color-mix(in srgb, var(--bg) 40%, transparent) 100%),
     linear-gradient(180deg, transparent 60%, var(--bg) 100%);
 }
 .hero { padding-bottom: 72px; }
+/* Soft glow in the page colour behind the hero text, so it stays readable over brighter posters. */
+.hero h1, .hero p { text-shadow: 0 2px 18px var(--bg), 0 0 2px color-mix(in srgb, var(--bg) 60%, transparent); }
 .hero-search { display: flex; align-items: center; gap: 12px; max-width: 720px; height: 64px; padding: 0 8px 0 20px; background: var(--s1); border: 1px solid var(--line); border-radius: 999px; box-shadow: 0 20px 60px -30px color-mix(in srgb, var(--ac) 70%, transparent); color: var(--mu); }
 .hero-search:focus-within { border-color: var(--ac); }
 .hero-search input { flex: 1; min-width: 0; height: 100%; background: none; border: 0; outline: 0; color: var(--tx); font: inherit; font-size: 17px; }

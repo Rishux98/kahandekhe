@@ -61,7 +61,7 @@ export default async function Home() {
           Netflix · Prime Video · JioHotstar · Zee5 · SonyLIV · Aha and more
         </p>
         <h1 className="t-display" style={{ maxWidth: 900 }}>
-          Kya dekhna hai? <span style={{ color: "var(--ac)" }}>Kahan dekhe?</span>
+          Har movie. Har OTT. <span style={{ color: "var(--ac)", whiteSpace: "nowrap" }}>Ek search.</span>
         </h1>
         <p className="t-body mu" style={{ margin: "16px 0 28px", maxWidth: 620 }}>
           Search any movie or show to find where to watch it in India — stream, rent or buy.

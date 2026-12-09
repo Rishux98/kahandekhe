@@ -252,14 +252,17 @@ html.light .backdrop::after { background: linear-gradient(180deg, rgba(10,10,12,
 .hero { position: relative; overflow: hidden; isolation: isolate; padding-top: 72px; padding-bottom: 56px; background: radial-gradient(1200px 400px at 20% -10%, color-mix(in srgb, var(--ac) 22%, transparent), transparent 70%); }
 /* Poster wall behind the home hero. The ::after wash uses the page colour, so it is dark in dark mode and light in light mode. */
 .hero > :not(.hwall) { position: relative; }
-.hwall { position: absolute; inset: 0; z-index: -1; pointer-events: none; }
+.hwall { position: absolute; inset: 0; z-index: -1; pointer-events: none; --wash-l: 90%; --wash-m: 82%; --wash-r: 76%; }
+/* Light mode: a heavier wash and muted colours, so the wall reads as a soft texture, not clutter. */
+html.light .hwall { --wash-l: 94%; --wash-m: 88%; --wash-r: 84%; }
+html.light .hwall-grid { filter: saturate(.55) blur(1px); }
 .hwall-grid { position: absolute; top: 50%; left: 50%; width: max(2000px, 140vw); display: grid; grid-template-columns: repeat(12, 1fr); gap: 14px; transform: translate(-50%, -50%) rotate(-12deg); }
 .hwall-tile { position: relative; aspect-ratio: 2 / 3; border-radius: 10px; overflow: hidden; background: var(--s2); }
 .hwall-tile img { object-fit: cover; }
 .hwall::after {
   content: ""; position: absolute; inset: 0;
   background:
-    linear-gradient(90deg, color-mix(in srgb, var(--bg) 78%, transparent) 0%, color-mix(in srgb, var(--bg) 55%, transparent) 50%, color-mix(in srgb, var(--bg) 40%, transparent) 100%),
+    linear-gradient(90deg, color-mix(in srgb, var(--bg) var(--wash-l), transparent) 0%, color-mix(in srgb, var(--bg) var(--wash-m), transparent) 50%, color-mix(in srgb, var(--bg) var(--wash-r), transparent) 100%),
     linear-gradient(180deg, transparent 60%, var(--bg) 100%);
 }
 .hero { padding-bottom: 72px; }

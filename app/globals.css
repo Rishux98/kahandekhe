@@ -254,53 +254,6 @@ html.light .backdrop::after { background: linear-gradient(180deg, rgba(10,10,12,
 .hero-search:focus-within { border-color: var(--ac); }
 .hero-search input { flex: 1; min-width: 0; height: 100%; background: none; border: 0; outline: 0; color: var(--tx); font: inherit; font-size: 17px; }
 .hero-search .btn { border-radius: 999px; }
-
-/* Home hero cards: three fanned posters on the right that flip in turn to show the platform (wide screens only). */
-.hcards { display: none; }
-@media (min-width: 1200px) {
-  .hero { display: grid; grid-template-columns: minmax(0, 820px) minmax(440px, 1fr); align-items: center; gap: 48px; }
-  .hcards { display: block; justify-self: center; position: relative; width: 440px; height: 380px; perspective: 1400px; }
-}
-.hcard { position: absolute; top: 46px; width: 196px; aspect-ratio: 2 / 3; border-radius: 16px; text-decoration: none; color: var(--tx); transition: transform .35s ease, top .35s ease; }
-/* --z is the resting stack order; each card comes to the front (z 5) while it is flipped. */
-.hcard { z-index: var(--z); animation: hfront 12s step-end infinite; }
-.hcard-1 { --z: 1; left: 0; transform: rotate(-9deg); }
-.hcard-2 { --z: 3; left: 122px; top: 10px; }
-.hcard-3 { --z: 2; left: 244px; transform: rotate(9deg); }
-.hcard:hover, .hcard:focus-visible { outline: none; }
-.hcard-1:hover, .hcard-1:focus-visible { transform: rotate(-9deg) translateY(-10px); }
-.hcard-2:hover, .hcard-2:focus-visible { transform: translateY(-10px); }
-.hcard-3:hover, .hcard-3:focus-visible { transform: rotate(9deg) translateY(-10px); }
-.hcard-in { position: absolute; inset: 0; transform-style: preserve-3d; animation: hflip 12s ease-in-out infinite; }
-.hcard-1, .hcard-1 .hcard-in { animation-delay: 1s; }
-.hcard-2, .hcard-2 .hcard-in { animation-delay: 5s; }
-.hcard-3, .hcard-3 .hcard-in { animation-delay: 9s; }
-.hcard:hover, .hcard:focus-visible, .hcard:hover .hcard-in, .hcard:focus-visible .hcard-in { animation-play-state: paused; }
-.hcard-face { position: absolute; inset: 0; overflow: hidden; border-radius: 16px; backface-visibility: hidden; -webkit-backface-visibility: hidden; box-shadow: 0 24px 50px -18px rgb(0 0 0 / .55); }
-.hcard-front { background: var(--s2); }
-.hcard-front img { object-fit: cover; }
-.hcard-back { transform: rotateY(180deg); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; padding: 20px 16px; text-align: center; border: 1px solid var(--line); background: linear-gradient(165deg, color-mix(in srgb, var(--ac) 32%, var(--s1)), var(--s1) 70%); }
-.hcard:focus-visible .hcard-face { box-shadow: 0 0 0 3px var(--ac), 0 24px 50px -18px rgb(0 0 0 / .55); }
-.hcard-cap { font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--mu); }
-.hcard-plat { display: flex; flex-direction: column; align-items: center; gap: 8px; }
-.hcard-plat b { font-size: 16px; }
-.hcard-title { font: 700 20px/1.15 var(--font-display); display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
-.hcard-year { font-size: 13px; color: var(--mu); }
-@keyframes hfront {
-  0% { z-index: 5; }
-  46% { z-index: var(--z); }
-}
-@keyframes hflip {
-  0%, 8% { transform: rotateY(0); }
-  14%, 38% { transform: rotateY(180deg); }
-  44%, 100% { transform: rotateY(0); }
-}
-/* No auto-flip for reduced motion: the back shows on hover or keyboard focus instead. */
-@media (prefers-reduced-motion: reduce) {
-  .hcard-in, .hcard { animation: none; }
-  .hcard:hover .hcard-in, .hcard:focus-visible .hcard-in { transform: rotateY(180deg); }
-  .hcard:hover, .hcard:focus-visible { z-index: 5; }
-}
 @media (max-width: 720px) {
   .hero { padding-top: 32px; padding-bottom: 32px; }
   .hero-search { height: 56px; padding-left: 16px; }

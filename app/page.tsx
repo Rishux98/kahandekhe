@@ -1,12 +1,10 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { AdSlot } from "@/components/AdSlot";
-import { HeroCards, type HeroCard } from "@/components/HeroCards";
 import { SearchIcon } from "@/components/icons";
 import { Rail, TitleCard } from "@/components/TitleCard";
 import { newestFirst } from "@/lib/format";
 import { getFeaturedPlatforms, type Platform } from "@/lib/platforms";
-import type { TitleSummary } from "@/lib/types";
 import { getPlatformTitles, getPopularIndianMovies, getTrendingMovies, hasTmdbToken, orEmpty } from "@/lib/tmdb";
 
 export const revalidate = 10800; // 3 hours
@@ -42,27 +40,6 @@ async function newOn(p: Platform) {
   return { platform: p, items: newestFirst([...movies, ...tv]).slice(0, 16) };
 }
 
-/** One poster per platform rail (so the back of the card can name the platform), topped up from trending. */
-function heroCards(rails: { platform: Platform; items: TitleSummary[] }[], trending: TitleSummary[]): HeroCard[] {
-  const seen = new Set<number>();
-  const cards: HeroCard[] = [];
-  for (const { platform, items } of rails) {
-    const t = items.find((x) => x.poster_path && !seen.has(x.id));
-    if (t) {
-      seen.add(t.id);
-      cards.push({ item: t, platform });
-    }
-  }
-  for (const t of trending) {
-    if (cards.length >= 3) break;
-    if (t.poster_path && !seen.has(t.id)) {
-      seen.add(t.id);
-      cards.push({ item: t, platform: null });
-    }
-  }
-  return cards.slice(0, 3);
-}
-
 export default async function Home() {
   const ready = hasTmdbToken();
   const platforms = ready ? await getFeaturedPlatforms(HOME_PLATFORMS).catch(() => []) : [];
@@ -73,29 +50,26 @@ export default async function Home() {
   return (
     <main>
       <section className="hero wrap">
-        <div className="hero-main">
-          <p className="t-cap" style={{ marginBottom: 12 }}>
-            Netflix · Prime Video · JioHotstar · Zee5 · SonyLIV · Aha and more
-          </p>
-          <h1 className="t-display" style={{ maxWidth: 900 }}>
-            Kya dekhna hai? <span style={{ color: "var(--ac)" }}>Kahan dekhe?</span>
-          </h1>
-          <p className="t-body mu" style={{ margin: "16px 0 28px", maxWidth: 620 }}>
-            Search any movie or show to find where to watch it in India — stream, rent or buy.
-          </p>
-          <form className="hero-search" role="search" action="/search">
-            <SearchIcon size={22} />
-            <label className="sr" htmlFor="hq">
-              Search movies and shows
-            </label>
-            <input id="hq" name="q" type="search" placeholder="Try “Kalki”, “Panchayat” or “Manjummel Boys”" autoComplete="off" />
-            <button className="btn btn-pri btn-lg" type="submit">
-              <SearchIcon size={18} />
-              <span>Find where to watch</span>
-            </button>
-          </form>
-        </div>
-        <HeroCards cards={heroCards(rails, trending)} />
+        <p className="t-cap" style={{ marginBottom: 12 }}>
+          Netflix · Prime Video · JioHotstar · Zee5 · SonyLIV · Aha and more
+        </p>
+        <h1 className="t-display" style={{ maxWidth: 900 }}>
+          Kya dekhna hai? <span style={{ color: "var(--ac)" }}>Kahan dekhe?</span>
+        </h1>
+        <p className="t-body mu" style={{ margin: "16px 0 28px", maxWidth: 620 }}>
+          Search any movie or show to find where to watch it in India — stream, rent or buy.
+        </p>
+        <form className="hero-search" role="search" action="/search">
+          <SearchIcon size={22} />
+          <label className="sr" htmlFor="hq">
+            Search movies and shows
+          </label>
+          <input id="hq" name="q" type="search" placeholder="Try “Kalki”, “Panchayat” or “Manjummel Boys”" autoComplete="off" />
+          <button className="btn btn-pri btn-lg" type="submit">
+            <SearchIcon size={18} />
+            <span>Find where to watch</span>
+          </button>
+        </form>
       </section>
 
       <div className="wrap stack" style={{ gap: 56 }}>

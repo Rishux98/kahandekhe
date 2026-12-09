@@ -184,9 +184,12 @@ html.light .logo { --logo-ink: #15120f; }
 /* ---- backdrop hero ---- */
 .backdrop { position: relative; isolation: isolate; overflow: hidden; background: linear-gradient(120deg, #2a1a12 0%, #160f10 55%, #0f0b12 100%); }
 .backdrop .bg { position: absolute; inset: 0; z-index: -2; }
-.backdrop .bg img { width: 100%; height: 100%; object-fit: cover; opacity: .38; }
-.backdrop::after { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(180deg, rgba(10,10,12,.35) 0%, rgba(10,10,12,.75) 70%, var(--bg) 100%), linear-gradient(90deg, rgba(10,10,12,.75), transparent 70%); }
-html.light .backdrop::after { background: linear-gradient(180deg, rgba(10,10,12,.45) 0%, rgba(10,10,12,.8) 100%), linear-gradient(90deg, rgba(10,10,12,.75), transparent 70%); }
+/* Faces usually sit in the top third of a backdrop, so anchor there instead of the centre. */
+.backdrop .bg img { width: 100%; height: 100%; object-fit: cover; object-position: center 20%; opacity: .85; }
+/* Dark on the left (behind the text) and at the bottom (into the page); the right side shows the image. */
+.backdrop::after { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(180deg, rgba(10,10,12,.1) 0%, rgba(10,10,12,.35) 60%, var(--bg) 100%), linear-gradient(90deg, rgba(10,10,12,.92) 0%, rgba(10,10,12,.7) 35%, rgba(10,10,12,.15) 70%, transparent 85%); }
+html.light .backdrop::after { background: linear-gradient(180deg, rgba(10,10,12,.2) 0%, rgba(10,10,12,.6) 100%), linear-gradient(90deg, rgba(10,10,12,.92) 0%, rgba(10,10,12,.7) 35%, rgba(10,10,12,.15) 70%, transparent 85%); }
+.mv-hero h1, .mv-hero .mv-meta { text-shadow: 0 2px 12px rgba(0,0,0,.55); }
 .crumbs { display: flex; flex-wrap: wrap; gap: 8px; font-size: 13px; color: rgba(255,255,255,.7); }
 .crumbs a { color: rgba(255,255,255,.7); text-decoration: none; }
 .crumbs a:hover { color: #fff; }
@@ -298,6 +301,8 @@ html.light .backdrop::after { background: linear-gradient(180deg, rgba(10,10,12,
   .mv-meta { font-size: 13px; gap: 6px; }
   .mv-hero .rate { height: 24px; font-size: 12px; padding: 0 7px; }
   .mv-hero .hero-actions { display: none; }
+  /* On phones the text spans the full width, so keep the image dimmer. */
+  .backdrop .bg img { opacity: .5; }
   .mv-col { gap: 32px; }
   .cast a { width: 84px; }
   .cast .avatar { width: 72px; height: 72px; }

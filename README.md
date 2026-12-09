@@ -16,6 +16,18 @@ Built with Next.js (App Router) + TypeScript. Data from the TMDB API, streaming 
    ```
 3. Open http://localhost:3000 and search for a movie.
 
+## Set up sign-in (Firebase)
+
+Sign-in runs in the browser with Firebase Auth (Google, and email + password).
+
+1. On [console.firebase.google.com](https://console.firebase.google.com) → **Add project** (Google Analytics not needed).
+2. **Build → Authentication → Get started → Sign-in method**: enable **Google** and **Email/Password**.
+3. **Project settings → General → Your apps → Web (`</>`)**: register an app, then copy `apiKey`, `authDomain`, `projectId` and `appId` into `.env.local` as the `NEXT_PUBLIC_FIREBASE_*` values from `.env.example`. Restart `npm run dev`.
+4. **Authentication → Settings → Authorized domains**: add your live domain (e.g. `kahandekhe.vercel.app` and any custom domain). `localhost` is there by default.
+5. On Vercel, add the same four `NEXT_PUBLIC_FIREBASE_*` variables and redeploy (they're built into the page, so a redeploy is needed after changing them).
+
+Without these values the site still works; `/login` just says sign-in isn't set up.
+
 ## Deploy to Vercel (free)
 
 1. Push this folder to a new GitHub repo.
@@ -38,6 +50,7 @@ Built with Next.js (App Router) + TypeScript. Data from the TMDB API, streaming 
 | `/language/[slug]` | New on OTT, popular movies, popular web series and best-rated movies in one language, e.g. `/language/hindi`. Other spellings (`bangla`, `oriya`) redirect; a language with nothing to watch is noindex |
 | `/genre/[slug]` | New on OTT, popular movies, popular web series, popular Indian movies and best-rated movies in one genre, e.g. `/genre/comedy`. Movie and TV genres are merged by name (Action also includes TV's "Action & Adventure"); old `/genre/28-action` links redirect; an empty genre is noindex |
 | `/person/[id]-[slug]` | Actor / director page: photo, role, age, birthplace, known for, biography, full movie and TV filmography (roles merged per title; talk-show, news and "Self" appearances left out), `Person` data. Old `/person/123` links redirect |
+| `/login`, `/profile` | Log in with Google or email + password (sign up, password reset); profile with sign-out. Not indexed |
 | `/search?q=` | Movies, TV shows and people results (not indexed by Google) |
 | `robots.txt` | Allows crawling, blocks `/search` |
 | `sitemap.xml` | Home, browse pages, every main platform page, and popular-in-India + trending movie and TV pages (~350 URLs). Rebuilt daily |
@@ -60,6 +73,7 @@ app/
   language/[slug]/      by language
   genre/[slug]/         by genre
   person/[slug]/        person detail
+  login/, profile/      account (client-side, Firebase)
 components/             Header, Footer, BottomNav, TitleCard, WhereToWatch, Trailer, AdSlot …
 lib/
   tmdb.ts               ← the ONLY place that calls TMDB; all caching rules live here
@@ -69,6 +83,7 @@ lib/
   languages.ts          language slugs ↔ codes, featured languages
   genres.ts             TMDB movie + TV genres merged by name
   people.ts             cleans and merges a person's credits
+  firebase.ts           Firebase app + auth (browser only, lazy-loaded)
   format.ts             slugs, dates, runtime, India release info
   types.ts              TMDB response types
 ```
@@ -90,6 +105,6 @@ lib/
 
 - "Watch on …" buttons open a search for the title on Netflix, Prime Video, YouTube and Apple TV. For other platforms they open TMDB's watch page for the title. Proper deep links (and affiliate links) come later in `lib/providers.ts`.
 - TMDB doesn't give rental/purchase prices, so rows show "Rent" / "Buy" instead of ₹ amounts.
-- Header and footer link to pages not built yet (watchlist, profile, login). They show the 404 page for now.
+- Header and footer link to a page not built yet (watchlist). They show the 404 page for now.
 - Discover can't sort by the date a title *arrived* on a platform, so "new on" lists sort by release date (only titles already released, with a few votes).
-- Watchlist, login and "Notify me" alerts are placeholders (Phase 5).
+- Watchlist and "Notify me" alerts are placeholders. Login works once Firebase is set up.

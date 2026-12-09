@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Inter, Noto_Sans_Devanagari, Saira_Condensed, Teko } from "next/font/google";
+import { AuthProvider } from "@/components/AuthProvider";
 import { BottomNav } from "@/components/BottomNav";
 import { Footer } from "@/components/Footer";
 import { Header } from "@/components/Header";
@@ -34,10 +35,13 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
       </head>
       <body>
-        <Header />
-        {children}
-        <Footer />
-        <BottomNav />
+        {/* Sign-in state for the header, login, profile and watchlist (Firebase, in the browser). */}
+        <AuthProvider>
+          <Header />
+          {children}
+          <Footer />
+          <BottomNav />
+        </AuthProvider>
       </body>
     </html>
   );

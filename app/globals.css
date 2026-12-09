@@ -339,3 +339,19 @@ html.light .backdrop::after { background: linear-gradient(180deg, rgba(10,10,12,
 .filmo-row a:hover { color: var(--ac-ink); }
 .filmo-row .rl { color: var(--mu); font-size: 14px; }
 .bio p + p { margin-top: 12px; }
+
+/* ---- login & profile ---- */
+.auth-card { width: 100%; max-width: 420px; padding: 28px; }
+.field { display: flex; flex-direction: column; gap: 6px; font-size: 14px; font-weight: 600; }
+.field input { height: 46px; padding: 0 14px; border-radius: var(--r-btn); border: 1px solid var(--line); background: var(--bg); color: var(--tx); font: inherit; font-weight: 400; font-size: 15px; }
+.field input:focus { outline: none; border-color: var(--ac); box-shadow: 0 0 0 3px color-mix(in srgb, var(--ac) 25%, transparent); }
+.auth-or { display: flex; align-items: center; gap: 12px; color: var(--mu); font-size: 13px; }
+.auth-or::before, .auth-or::after { content: ""; flex: 1; height: 1px; background: var(--line); }
+.auth-msg { padding: 10px 12px; border-radius: 10px; font-size: 14px; }
+.auth-msg.err { background: color-mix(in srgb, #e5484d 15%, transparent); color: #ff8f8f; }
+html.light .auth-msg.err { color: #b4232a; }
+.auth-msg.ok { background: color-mix(in srgb, var(--ok) 15%, transparent); color: var(--ok); }
+.linkish { background: none; border: 0; padding: 0; color: var(--ac-ink); font-weight: 600; cursor: pointer; }
+.linkish:hover { text-decoration: underline; }
+.acct { background: var(--ac); color: #1a0f05; font: 700 15px/1 var(--font-body); border-radius: 50%; }
+.acct:hover { color: #1a0f05; background: var(--ac-hi); }

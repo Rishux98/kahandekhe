@@ -1,7 +1,8 @@
 import Link from "next/link";
 import { Logo } from "./Logo";
 import { ThemeToggle } from "./ThemeToggle";
-import { BookmarkIcon, SearchIcon, UserIcon } from "./icons";
+import { AccountButton } from "./AccountButton";
+import { BookmarkIcon, SearchIcon } from "./icons";
 
 const NAV = [
   { href: "/movies", label: "Movies" },
@@ -38,10 +39,7 @@ export function Header() {
         <Link className="icon-btn hide-sm" href="/watchlist" aria-label="Watchlist">
           <BookmarkIcon />
         </Link>
-        <Link className="btn btn-sec hide-sm" href="/login">
-          <UserIcon size={18} />
-          Log in
-        </Link>
+        <AccountButton />
       </div>
     </header>
   );

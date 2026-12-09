@@ -97,17 +97,21 @@ html.light .logo { --logo-ink: #15120f; }
   backdrop-filter: blur(14px);
   border-bottom: 1px solid var(--line);
 }
-.search { position: relative; display: flex; align-items: center; gap: 10px; flex: 0 1 380px; height: 46px; padding: 0 14px; background: var(--s2); border: 1px solid var(--line); border-radius: 999px; color: var(--mu); }
+/* min-width lets the search box shrink below its input's built-in width, so it gives way before anything overflows. */
+.search { position: relative; display: flex; align-items: center; gap: 10px; flex: 0 1 380px; min-width: 140px; height: 46px; padding: 0 14px; background: var(--s2); border: 1px solid var(--line); border-radius: 999px; color: var(--mu); }
 .search:focus-within { border-color: var(--ac); }
-.search input { flex: 1; min-width: 0; background: none; border: 0; outline: 0; color: var(--tx); font: inherit; font-size: 15px; }
+.search input { flex: 1; width: 0; min-width: 0; background: none; border: 0; outline: 0; color: var(--tx); font: inherit; font-size: 15px; }
 .search kbd { font: 600 12px var(--font-body); color: var(--mu); border: 1px solid var(--line); border-radius: 6px; padding: 1px 7px; }
+.hdr .logo, .nav { flex: none; }
 .nav { display: flex; gap: 4px; }
 .nav a { color: var(--mu); text-decoration: none; font-weight: 500; font-size: 15px; padding: 10px 12px; border-radius: 10px; white-space: nowrap; }
 .nav a:hover, .nav a.on { color: var(--tx); background: var(--s2); }
 .icon-btn { width: 44px; height: 44px; display: inline-grid; place-items: center; border-radius: 12px; background: none; border: 0; color: var(--tx); cursor: pointer; text-decoration: none; }
 .icon-btn:hover { background: var(--s2); color: var(--tx); }
 .icon-btn.box { border: 1px solid var(--line); background: var(--s1); }
-@media (max-width: 1250px) { .hdr .nav { display: none; } }
+/* Laptop widths: tighter nav so logo + search + nav + buttons still fit; below 1240px the nav hides. */
+@media (max-width: 1440px) { .hdr { gap: 16px; } .nav { gap: 2px; } .nav a { padding: 10px 8px; font-size: 14px; } }
+@media (max-width: 1240px) { .hdr .nav { display: none; } }
 @media (max-width: 900px) {
   .hdr { height: 60px; gap: 8px; }
   .hdr .search, .hdr .hide-sm { display: none; }

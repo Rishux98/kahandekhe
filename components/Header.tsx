@@ -31,7 +31,7 @@ export function Header() {
           </Link>
         ))}
       </nav>
-      <div className="row" style={{ gap: 6, marginLeft: "auto" }}>
+      <div className="row" style={{ gap: 6, marginLeft: "auto", flex: "none" }}>
         <Link className="icon-btn mobile-only" href="/search" aria-label="Search">
           <SearchIcon />
         </Link>
